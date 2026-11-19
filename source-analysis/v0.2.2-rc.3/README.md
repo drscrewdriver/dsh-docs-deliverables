@@ -1,7 +1,7 @@
 # DSH 0.2.2-rc.3 断代变更
 
 > **数据源**: `deepseek-ai/DeepSeek-Harness` tag `dsh-v0.2.2-rc.3`（`38a6a5c965`，2026-11-13 13:26 +08，PR #8397）
-> **npm 状态**: `next` = 0.2.2-rc.3；`latest` 仍在 0.2.2-rc.1（rc.3 未推 latest）；`alpha` 停 0.2.2-alpha.3
+> **npm 状态**: `next` = 0.2.2-rc.3；`latest` 仍在 0.2.2-rc.1（rc.3 未推 latest；**2026-11-19 复核：`latest` 已由 rc.1 上提至 rc.5**）；`alpha` 停 0.2.2-alpha.3
 > **性质**: **小补丁车**——一个新实验服务进门；桌面/deliverables/闸门 全部零 diff
 > **统计**: 515 files changed, +10,988 / −669（vs rc.2）
 

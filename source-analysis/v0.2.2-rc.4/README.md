@@ -1,7 +1,7 @@
 # DSH 0.2.2-rc.4 断代变更
 
 > **数据源**: `deepseek-ai/DeepSeek-Harness` tag `dsh-v0.2.2-rc.4`（`3f321d32bfe3`，2026-11-17 21:30 +08，PR #8666）
-> **npm 状态**: `next` = 0.2.2-rc.4（发布 2026-11-17T17:03Z）；`latest` 仍在 0.2.2-rc.1；`alpha` 停 0.2.2-alpha.3
+> **npm 状态**: `next` = 0.2.2-rc.4（发布 2026-11-17T17:03Z）；`latest` 仍在 0.2.2-rc.1（**2026-11-19 复核：`latest` 已由 rc.1 上提至 rc.5**）；`alpha` 停 0.2.2-alpha.3
 > **性质**: **单主题修复车**——DeepSeek 内容拒答从 `MALFORMED_RESPONSE` 独立成 `CONTENT_REFUSED`；契约面全零
 > **统计**: 395 files changed, +579 / −429（vs rc.3）——其中 **380 个 package.json 版本行**（+380/−380），实质 **15 文件 / +199 −49**
 

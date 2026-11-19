@@ -1,7 +1,7 @@
 # DSH 0.2.2-rc.5 断代变更
 
 > **数据源**: `deepseek-ai/DeepSeek-Harness` tag `dsh-v0.2.2-rc.5`（`9c2670d3bce5`，2026-11-18 17:45 +08，PR #8728）
-> **npm 状态**: `next` = 0.2.2-rc.5（发布 2026-11-18T13:17Z，**0.2.2 线现尾版**）；`latest` 仍 0.2.2-rc.1；`alpha` 停 0.2.2-alpha.3
+> **npm 状态**: `next` = 0.2.2-rc.5（发布 2026-11-18T13:17Z，**0.2.2 线现尾版**）；**`latest` 已于 2026-11-19T05:43Z 由 rc.1 上提至本版（现 `latest`=`next`=rc.5，0.2.2 线正式接掌稳定通道）**；`alpha` 停 0.2.2-alpha.3
 > **性质**: **搜索默认值换代车**——base 组合不再钉 `searchProvider`，改为按模型路由自动选 provider；插件面零断裂
 > **统计**: 433 files changed, +917 / −594（vs rc.4）——其中 **380 个 package.json 版本行**（+380/−380），实质 **53 文件 / +537 −214**
 
@@ -118,7 +118,7 @@ const snippet = item.snippet != null && item.snippet.length > 0 ? item.snippet :
 1. `web/deepseek-search-llm-request` 事件在 Messages 搜索路径上的触发频率（每次搜索一次？多 query 扇出时几次？未读 `provider.ts` 全部写入点）。
 2. 官方 `docs/capability-seams.md` 对 `ctx.web` 的描述**未改**（仍是旧的选择语义表述）——生成段与实际代码存在口径滞后，以 `packages/web/web/src/index.ts` JSDoc 为准。
 3. `snapshots/session/web-search-*-endpoint-guidance/` 的改动属测试夹具重排（rc.5 起 Messages 搜索成为 DeepSeek 路由默认，夹具无需再显式钉 `deepseek-official`），未逐行核。
-4. rc.5 仍未切 `latest`（rc.1 保持 `latest` 三车之久）——发布策略未在文档中说明。
+4. 发布节奏已闭环：rc.5 于发布次日（2026-11-19T05:43Z）切 `latest`——此前 rc.2/rc.3/rc.4 三车均未切（`latest` 停在 rc.1 达三车之久），故 rc.5 是 0.2.2 线**首个以线尾身份同时占住 `latest`/`next`** 的版本；切换动因官方未在文档说明。
 
 ---
 
@@ -138,12 +138,12 @@ git diff dsh-v0.2.2-rc.4 dsh-v0.2.2-rc.5 -- packages/web/tool-web/src/search.ts 
 git diff dsh-v0.2.2-rc.4 dsh-v0.2.2-rc.5 -- packages/client/ui-settings-web-search/src/client/locales.ts   # providerLegacy 8 语改名 + searchAutoHint
 git show dsh-v0.2.2-rc.5:docs/upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/guide.zh.md
 git ls-tree -r --name-only dsh-v0.2.2-rc.5 -- docs/upgrade-guide | grep -c 'guide\.md$'   # 145（rc.4 为 144）
-npm view @deepseek-ai/dsh dist-tags --registry=https://registry.npmjs.org --json          # next=0.2.2-rc.5, latest=0.2.2-rc.1
+npm view @deepseek-ai/dsh dist-tags --registry=https://registry.npmjs.org --json          # next=0.2.2-rc.5, latest=0.2.2-rc.5（2026-11-19 起）
 ```
 
 ---
 
 ## 时间线定位
 
-- 0.2.2 线：`alpha.2`（10-27）→ `alpha.3`（11-03）→ `rc.1`（11-04，现 `latest`）→ `rc.2`（11-12，大重构车）→ `rc.3`（11-13，小补丁车）→ [`rc.4`](../v0.2.2-rc.4/README.md)（11-17，`CONTENT_REFUSED`）→ **`rc.5`（11-18，本车，线尾）**。
+- 0.2.2 线：`alpha.2`（10-27）→ `alpha.3`（11-03）→ `rc.1`（11-04，11-04～11-19 间为 `latest`）→ `rc.2`（11-12，大重构车）→ `rc.3`（11-13，小补丁车）→ [`rc.4`](../v0.2.2-rc.4/README.md)（11-17，`CONTENT_REFUSED`）→ **`rc.5`（11-18，本车，线尾；11-19 起 `latest`）**。
 - 本车是 0.2.2 线**首个改动出厂组合默认值**的车：`capability-seams` / slot / 持久化 / 闸门 / vendor 全零，但**运行时默认路径翻转**——这类"缝语义变而缝表不变"的变更，正是 0.2.2-migration 里"导出面/语义删除对差分法不可见"教训的又一实例。

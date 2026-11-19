@@ -114,11 +114,11 @@ dsh-docs-deliverables/
 │   ├── v0.2.1-rc.5/                     ← 0.2.1 线现尾版（PR #7572）：契约精化车——reasoning body slot 换代（`rawText` 新增 + `text` 语义反转）；闸门/seams 零 diff；指南 1 篇
 │   ├── v0.2.2-alpha.2/                  ← 【动态登记，非全量分析】0.2.2 线首 tag（现 master tip，2026-10-28）：换代段，缝隙四件套待做；alpha.1 未发布
 │   ├── v0.2.2-alpha.3/                  ← 0.2.2 线次 tag（2026-11-03）：Schedule 重写 / SDK 命令系统 / fs-observation-policy 默认关 / context-menu・file-actions・fs-patch 新包；闸门零 diff
-│   ├── v0.2.2-rc.1/                     ← 纯版本 bump（2026-11-04，一度接掌 latest）；deliverables 族专项分析已补入本目录
+│   ├── v0.2.2-rc.1/                     ← 纯版本 bump（2026-11-04，11-04～11-19 间为 latest，现由 rc.5 接替）；deliverables 族专项分析已补入本目录
 │   ├── v0.2.2-rc.2/                     ← 【大重构车 2026-11-11】桌面 Host cookie 431 根因修复（removeLegacyHostCookies + welcome 契约改造）；capability-seams 8 面重排；包 +6/−5；tool-present 错误分类学；指南集中补挂 47 篇；闸门零 diff
-│   ├── v0.2.2-rc.3/                     ← 【小补丁车 2026-11-13】新实验服务 ctx.deepseekChatImport；其它面零 diff；latest 仍指 rc.1、rc.3 只在 next
+│   ├── v0.2.2-rc.3/                     ← 【小补丁车 2026-11-13】新实验服务 ctx.deepseekChatImport；其它面零 diff；当时只在 next（latest 尚指 rc.1）
 │   ├── v0.2.2-rc.4/                     ← 【单主题修复车 2026-11-17】DeepSeek 拒答错误码 MALFORMED_RESPONSE → CONTENT_REFUSED（且拒答轮开始产出 usage 块）；liveshare worker 透传 ELECTRON_RUN_AS_NODE；实质 15 文件；闸门/seams/slot/vendor 全零
-│   ├── v0.2.2-rc.5/                     ← 【搜索默认值换代车 2026-11-18，0.2.2 线尾】base 删 searchProvider → dsh-web 按模型路由自动选（DeepSeek 路由走 Messages 服务端搜索）；WebSearchRequest 加 llmProvider；设置页 8 语文案改名；实质 53 文件
+│   ├── v0.2.2-rc.5/                     ← 【搜索默认值换代车 2026-11-18，0.2.2 线尾；2026-11-19 起接掌 latest】base 删 searchProvider → dsh-web 按模型路由自动选（DeepSeek 路由走 Messages 服务端搜索）；WebSearchRequest 加 llmProvider；设置页 8 语文案改名；实质 53 文件
 │   ├── v0.1.5-rc.1/changelog-alpha1-rc1.md  ← alpha.1 → rc.1 变更
 │   ├── v0.1.5-alpha.1/CHANGELOG.md
 │   ├── v0.1.3-alpha.2/CHANGELOG.md
