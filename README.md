@@ -113,6 +113,12 @@ dsh-docs-deliverables/
 │   ├── v0.2.1-rc.4/                     ← 纯修复车：页签 tooltip 精化 + ACP stdout 保留×2；契约面零 diff
 │   ├── v0.2.1-rc.5/                     ← 0.2.1 线现尾版（PR #7572）：契约精化车——reasoning body slot 换代（`rawText` 新增 + `text` 语义反转）；闸门/seams 零 diff；指南 1 篇
 │   ├── v0.2.2-alpha.2/                  ← 【动态登记，非全量分析】0.2.2 线首 tag（现 master tip，2026-10-28）：换代段，缝隙四件套待做；alpha.1 未发布
+│   ├── v0.2.2-alpha.3/                  ← 0.2.2 线次 tag（2026-11-03）：Schedule 重写 / SDK 命令系统 / fs-observation-policy 默认关 / context-menu・file-actions・fs-patch 新包；闸门零 diff
+│   ├── v0.2.2-rc.1/                     ← 纯版本 bump（2026-11-04，一度接掌 latest）；deliverables 族专项分析已补入本目录
+│   ├── v0.2.2-rc.2/                     ← 【大重构车 2026-11-11】桌面 Host cookie 431 根因修复（removeLegacyHostCookies + welcome 契约改造）；capability-seams 8 面重排；包 +6/−5；tool-present 错误分类学；指南集中补挂 47 篇；闸门零 diff
+│   ├── v0.2.2-rc.3/                     ← 【小补丁车 2026-11-13】新实验服务 ctx.deepseekChatImport；其它面零 diff；latest 仍指 rc.1、rc.3 只在 next
+│   ├── v0.2.2-rc.4/                     ← 【单主题修复车 2026-11-17】DeepSeek 拒答错误码 MALFORMED_RESPONSE → CONTENT_REFUSED（且拒答轮开始产出 usage 块）；liveshare worker 透传 ELECTRON_RUN_AS_NODE；实质 15 文件；闸门/seams/slot/vendor 全零
+│   ├── v0.2.2-rc.5/                     ← 【搜索默认值换代车 2026-11-18，0.2.2 线尾】base 删 searchProvider → dsh-web 按模型路由自动选（DeepSeek 路由走 Messages 服务端搜索）；WebSearchRequest 加 llmProvider；设置页 8 语文案改名；实质 53 文件
 │   ├── v0.1.5-rc.1/changelog-alpha1-rc1.md  ← alpha.1 → rc.1 变更
 │   ├── v0.1.5-alpha.1/CHANGELOG.md
 │   ├── v0.1.3-alpha.2/CHANGELOG.md
@@ -180,8 +186,8 @@ dsh-docs-deliverables/
 
 ## 版本说明
 
-- **官方文档镜像**: 基线 `dsh-v0.2.1-rc.3`（2026-10-23；rc.3↔rc.4 间 docs/ 整目录零 diff，镜像对 `dsh-v0.2.1-rc.4`（`504a01a957`，2026-10-26）仍逐字成立；rc.4↔rc.5 仅在 `docs/upgrade-guide/v0.2.1-rc.4/reasoning-body-props/` 新增一份三语 guide，镜像未同步拉取该新增（可手动补或待下次基线刷新）； 含 upgrade-guide / persistence-changes / defensive-patterns，生成 schema/目录 JSON 不收录）
-- **源码解析**: 首版基于 v0.1.0-rc.5 快照；**最新全量分析为 v0.2.1-rc.5**（0.2.1 线各版四件套 + 插件迁移指引，rc.5 = 契约精化车唯一作者面向 breaking）；另附 rc.7 / 0.1.1-rc.2 / 0.1.2-rc.1 / 0.1.3-alpha.2 / 0.1.5-alpha.1 / 0.1.5-rc.1 的 CHANGELOG；**v0.2.2-alpha.2（现 master tip，2026-10-27）已登动态条目，全量缝隙分析待做**
+- **官方文档镜像**: 基线 `dsh-v0.2.1-rc.3`（2026-10-23；rc.3↔rc.4 间 docs/ 整目录零 diff，镜像对 `dsh-v0.2.1-rc.4`（`504a01a957`，2026-10-26）仍逐字成立；rc.4↔rc.5 仅在 `docs/upgrade-guide/v0.2.1-rc.4/reasoning-body-props/` 新增一份三语 guide，镜像未同步拉取该新增；含 upgrade-guide / persistence-changes / defensive-patterns，生成 schema/目录 JSON 不收录；**已手动补入 `deliverables.md` Patch calls 段 + `tool-catalog.md` present 描述/inject 更新（源自 0.2.2-rc.1）**；**另已手动补入 0.2.2 线两篇新指南：`upgrade-guide/v0.2.2-rc.3/deepseek-refusal-code/`（三语，源自 rc.4）与 `upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/`（三语，源自 rc.5），镜像内 upgrade-guide 现 45 篇 guide.md**）
+- **源码解析**: 首版基于 v0.1.0-rc.5 快照；**最新全量分析为 v0.2.1-rc.5**（0.2.1 线各版四件套 + 插件迁移指引，rc.5 = 契约精化车唯一作者面向 breaking）；另附 rc.7 / 0.1.1-rc.2 / 0.1.2-rc.1 / 0.1.3-alpha.2 / 0.1.5-alpha.1 / 0.1.5-rc.1 的 CHANGELOG；**v0.2.2-alpha.2/alpha.3/rc.1/rc.2/rc.3/rc.4/rc.5 已全部登条目**（rc.2 = 大重构车：桌面 Host cookie 431 根因修复 + capability-seams 8 面重排 + 包 +6/−5；rc.3 = 小补丁车：新实验服务 ctx.deepseekChatImport；**rc.4 = 单主题修复车：`CONTENT_REFUSED` 新错误码 + 拒答轮产出 usage；rc.5 = 搜索默认值换代车（线尾）：按模型路由自动选 provider**；deliverables 族专项分析见 v0.2.2-rc.1/README）
 - **社区讨论**: 基于 GitHub Discussions **6321 篇**帖子（#13–#6442）
 - **DSH 运行版本**: 0.1.1-rc.2（主机环境）
 

@@ -1399,7 +1399,7 @@ git -C $repo diff --name-only dsh-v0.2.1-alpha.5..dsh-v0.2.1-rc.1 | grep -v 'pac
 |---|---|---|
 | ≤0.2.1-rc.5 | 存在 | 存在 |
 | 0.2.2-alpha.2 / alpha.3 / rc.1 | **仍存在** | 存在 |
-| **0.2.2-rc.2 / rc.3** | **移除** | 存在 |
+| **0.2.2-rc.2 / rc.3 / rc.4 / rc.5** | **移除** | 存在 |
 
 - 官方指南目录 `v0.2.2-alpha.2/css-anchored-menus/` 是**意图时点**；导出面落地在 **rc.2**。peer 上下界照指南标题版写会误挡 3 个仍兼容宿主——**边界必须真包实测，不抄文档标题**。
 - 同包其它导出（图标、dismiss hook）全程未动：迁移时顺手给仍存在的导出写兜底 = 死代码。
@@ -1424,3 +1424,14 @@ git -C $repo diff --name-only dsh-v0.2.1-alpha.5..dsh-v0.2.1-rc.1 | grep -v 'pac
 ### 26.4 0.2.2 线其余变更索引
 
 rc.2 大重构车（seams 8 面重排 / 包 +6−5 / cookie 431 修复）与 rc.3 小补丁车（deepseekChatImport）详 [../source-analysis/v0.2.2-rc.2/README.md](../source-analysis/v0.2.2-rc.2/README.md)、[../source-analysis/v0.2.2-rc.3/README.md](../source-analysis/v0.2.2-rc.3/README.md)；闸门全线零 diff，§21.4/§25.2 规则原样适用。
+
+### 26.5 rc.4 / rc.5 新增两类"差分法不可见"的接缝（2026-11-19 补）
+
+这两车同样是**包结构零增删、闸门零 diff、slot/persistence 零 diff**，但插件可见行为变——是 26 节教训的延续：
+
+| 车 | 变更 | 差分法为何看不见 | 插件侧判据 |
+|---|---|---|---|
+| **rc.4** | `CONTENT_REFUSED` 新错误码（`packages/llm/llm/src/error.ts:24`），DeepSeek `stop_reason: "refusal"` 不再报 `MALFORMED_RESPONSE`；**拒答轮先 yield 终态 usage 再 throw** | 只是往既有常量对象里加一行；`MALFORMED_RESPONSE` 仍存在（其它协议违规照用） | `grep -R "MALFORMED_RESPONSE" your-plugin/src`——把该码当"格式错误"分类/展示/告警的，需加 `CONTENT_REFUSED` 分支；按 `usage` 块累加计费的会开始统计到拒答轮（rc.3 前该轮无 usage 块） |
+| **rc.5** | base 组合删 `searchProvider: deepseek-search-api`（`packages/bundle/base/cordis.patch.yml:488-491`），`dsh-web` 按模型路由自动选；`WebSearchRequest` 加可选 `llmProvider` | `capability-seams.md` 描述**一字未改**（缝名/类型/provider 列表全同），只是选择规则与默认值变了 | `grep -R "searchProvider\|ctx.web.search" your-plugin/src`——①**不要用 `config.searchProvider === undefined` 推断实际 provider**；②自调用 `ctx.web.search()` 不传 `llmProvider` = "不服务模型请求" = 旧行为（Search API）；③设置页文案锚 `DeepSeek（旧版）` 已 8 语改为 `DeepSeek 服务端搜索`，菜单变三项且默认选中「自动选择」 |
+
+**共同结论**：0.2.2 线自 rc.2 起，破坏性变更的主要形态已从"包增删/闸门换挡"转向**语义与默认值级**——差分脚本必须额外核对 ①错误码常量表 ②出厂 `cordis.patch.yml` 默认 config ③缝方法的 JSDoc/选择规则 ④locale 键值，四者缺一就会漏判。
