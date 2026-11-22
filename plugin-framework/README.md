@@ -54,6 +54,7 @@ dsh plugin --profile web add /path/to/your-plugin
 | **[v0.2.0-migration.md](v0.2.0-migration.md)** | **v0.2.0 迁移指南（可操作版）** | **无 API breaking，但 peer 世代门槛（`<0.2.0-0` 挡安装）、`displayTitle` 空串、`forkSession` / composer 契约扩展、`ctx.otel` / `ctx.productAnalytics` 新服务；§八 = rc.2 增量；§九 = 0.2.1-alpha.1 增量（Schedule 挂载制换代取代 §二处方 + subpath 显示与 invariants 必做项）** |
 | **[v0.2.1-migration.md](v0.2.1-migration.md)** | **0.2.1 线迁移总览（合并处方主文档）** | 0.1.7/0.2.0 → 0.2.1（alpha.1～rc.4）：闸门双时代判世代（纯 peer / engines.dsh 裁决）、逐段证据在 source-analysis/v0.2.1-* |
 | **[v0.2.2-migration.md](v0.2.2-migration.md)** | **0.2.2 线迁移总览（事故驱动）** | primitives `useAnchoredPosition` 导出面删除实测边界（rc.2，非指南标题版 alpha.2）；CSS Anchor 迁移三选一裁决；能力降级仅限 W3C 标准探测；peer 四条写法纪律 |
+| **[v0.2.3-migration.md](v0.2.3-migration.md)** | **0.2.3 线迁移总览（前置建档）** | **宿主 Node 地板抬升 `^24.22.3 \|\| >=26.13.1`（部署/CI 钉版跟进）；包结构 47 处重组迁址对照表（走 `ctx.*` 公开缝零动作）；新缝族 10 条（deepseekAuth 等，全加性）；持久化五类 event SHA 重算按 SHA 分支；闸门九 tag 同 blob、枚举串加 0.2.3-alpha 两行** |
 | **[v0.1.7-migration.md](v0.1.7-migration.md)** | **v0.1.7 迁移指南（可操作版）** | **设置席位 API 换代（`installSection` 删除 → `configure`）、peer 范围强制（`engines.dsh` 无效）、`settings.yaml` 移除、`patchReload` 移除、HMR 改名、会话 V4、本地化显示元数据** |
 | **[v0.1.5-migration.md](v0.1.5-migration.md)** | **v0.1.5 迁移指南**（历史） | **Token/Permission/Inbox/Adapter 全面迁移**；其设置席位部分已被 v0.1.7 取代 |
 | **[v0.1.5-migration-addendum.md](v0.1.5-migration-addendum.md)** | **v0.1.5 迁移补充（实战校准）** | **插件启动 await、firehose seed 盲区、设置席位单注册、peer 预发布陷阱、宿主 LLM 目录接缝** |

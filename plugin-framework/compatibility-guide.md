@@ -1435,3 +1435,19 @@ rc.2 大重构车（seams 8 面重排 / 包 +6−5 / cookie 431 修复）与 rc.
 | **rc.5** | base 组合删 `searchProvider: deepseek-search-api`（`packages/bundle/base/cordis.patch.yml:488-491`），`dsh-web` 按模型路由自动选；`WebSearchRequest` 加可选 `llmProvider` | `capability-seams.md` 描述**一字未改**（缝名/类型/provider 列表全同），只是选择规则与默认值变了 | `grep -R "searchProvider\|ctx.web.search" your-plugin/src`——①**不要用 `config.searchProvider === undefined` 推断实际 provider**；②自调用 `ctx.web.search()` 不传 `llmProvider` = "不服务模型请求" = 旧行为（Search API）；③设置页文案锚 `DeepSeek（旧版）` 已 8 语改为 `DeepSeek 服务端搜索`，菜单变三项且默认选中「自动选择」 |
 
 **共同结论**：0.2.2 线自 rc.2 起，破坏性变更的主要形态已从"包增删/闸门换挡"转向**语义与默认值级**——差分脚本必须额外核对 ①错误码常量表 ②出厂 `cordis.patch.yml` 默认 config ③缝方法的 JSDoc/选择规则 ④locale 键值，四者缺一就会漏判。
+
+## 二十七、0.2.3 线开线接缝速查（2026-11-22，前置建档）
+
+alpha.1/alpha.2 同日双车（`d98f5d685192` / `4b399c39a6d1`，PR #8945/#8961），**闸门 blob `2e4ca5736a77` 跨线保持（九 tag 连续同一）**、`SESSION_FORMAT_VERSION` 恒 4、`error.ts` 零 diff——装载判据不变，变化在**环境地板 + 包结构 + 加性缝**三层：
+
+| 接缝 | 版本 | 变更 | 插件侧判据 |
+|---|---|---|---|
+| **宿主 Node 地板** | ≥a.1 | `engines.node` `>=24.9.0` → **`^24.22.3 \|\| >=26.13.1`**（undici 2026-11 安全修复；指南 `v0.2.3-alpha.1/node-24-22-3/` a.2 落地） | 自托管 npm/源码部署钉版要跟；插件 package.json 无需改；桌面/SDK 捆绑运行时自带 24.22.3 不受影响 |
+| **包结构 47 处重组** | ≥a.1 | 新 `connector/` 域 9 包；experimental 五包转正 `client/`+`extensions/`+`interaction/`；`credentials`→`account`；删 `tool-working-directory`/`ui-settings-plugins`/`ui-settings-plugin-inventory` | `grep -R "@deepseek-ai/dsh-credentials\|tool-working-directory\|ui-settings-plugins" your-plugin/src`——import 内部包路径的迁址；走 `ctx.*` 公开缝的零动作 |
+| **新缝族（加性 ×10）** | ≥a.1 | `ctx.deepseekAuth`（DeepSeek 请求认证统一服务，base 默认挂载）/`ctx.cliAccounts`/`ctx.connectorAccounts`/`ctx.cuaPrograms`/`ctx.sessionStatus`/`ctx.upstreamSkills`/`ctx.mcpAccounts`/`ctx.mcpClientHost`/`ctx.remoteConnection`/`ctx.connection.authentication` | 全加性不删旧缝，不用零动作；DeepSeek 集成可改从 `ctx.deepseekAuth` 取认证态 |
+| **持久化五类 event SHA 重算** | ≥a.1 | `user/message`/`system/message`/`developer/message`/`agent/inbox/spliced`/`session/title-llm-request` 载荷形状变化（catalog +473/−203）；新增 `workspace-root/change`、`action-cards/decision`（log-only） | 直接解析会话 JSONL 的工具跨版本按 SHA 分支（新旧行并存于历史会话） |
+| **slot +1 `conversation.chat.aside`** | ≥a.1 | slot-catalog blob `617b47fe2f29`→`499e54817fd3`；single/session，transcript 旁 occupant（`--dsh-chat-aside-gutter`）；keyDomain 增 `reference.addToChat` | 想挂 transcript 旁面板的插件注入该槽（single 席位先到先得）；不用零动作 |
+
+**与 §26 的形态对照**：0.2.2 线以「语义/默认值级静默变化」为主（探针结构性不可见）；0.2.3 开线则回到**结构性变化**（包重组 47 处、缝表重写）但闸门仍零换挡——差分脚本本轮要加核的第 5 处 = **包级 package.json 清单 diff**（47 处重组证明大线开线时差分法再次可见）。
+
+可复核命令与逐版数据层 → [v0.2.3-migration.md](v0.2.3-migration.md)、[../source-analysis/v0.2.3-alpha.1/README.md](../source-analysis/v0.2.3-alpha.1/README.md)。
