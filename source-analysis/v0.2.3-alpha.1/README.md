@@ -2,7 +2,7 @@
 
 > **数据源**: `deepseek-ai/DeepSeek-Harness` tag `dsh-v0.2.3-alpha.1`（`d98f5d685192`，2026-11-22 00:45 +08，PR #8945）
 > **npm 状态**: 发布 2026-11-22T03:45Z 挂 `alpha` 标；同日 alpha.2（09:57Z）即接掌 `alpha` 通道——**本版占 `alpha` 约 6 小时**；`latest`/`next` 未动（仍 0.2.2-rc.5，稳定通道在 0.2.2 线尾）
-> **性质**: **0.2.3 线开线·跨线重组车**——主干积累整体进线（原七轮观察的「master 领先 rc.5 5537 files、18 新包」在研树兑现），包结构 47 处重组 + Node 地板抬升 + seams 重写；闸门 blob 跨线保持
+> **性质**: **0.2.3 线开线·跨线重组车**——主干积累整体进线（原七轮观察的「master 领先 rc.5 5537 files、18 新包」在研树兑现），包结构 47 处重组 + Node 地板抬升 + seams 重写；**另有 55 篇官方指南整批落地，其中的 API 断裂面（Cordis 4.x 七项、客户端 CSS 类名换代、工具面换代等）比包结构重组对插件作者影响更大**（见 §0）；闸门 blob 跨线保持
 > **统计**: 7260 files changed, +302,202 / −83,093（vs 0.2.2-rc.5）——其中 415 个 package.json 版本行，**实质 6845 文件**（commit 数浅克隆 graft 下不可考）
 
 ---
@@ -21,13 +21,36 @@
 | `vendor/` / `pnpm-lock.yaml` | 换 blob（跨线必然） |
 | 包结构 | **47 处包级 package.json 变动**（+31 包 / −16 包，含整个 `connector/` 新域），见核心变更 §1 |
 | `packages/bundle/base/cordis.patch.yml` | **+15/−4**：+`deepseek-auth`/`cli-account`/`upstream-skills` 三服务、−`tool-working-directory`；plan-mode 措辞微调 |
-| `docs/upgrade-guide/` | **145 → 200 篇**（主干积累 54 篇补挂 `v0.2.2-rc.2`/`v0.2.2-rc.5` 目录；本车自挂 0 篇——Node 指南在 alpha.2 才落地） |
+| `docs/upgrade-guide/` | **145 → 200 篇（+55）**（主干积累的 55 篇整批进线，挂在 `v0.2.2-rc.1`（5）/`rc.2`（13）/`rc.3`（21）/`rc.4`（2）/`rc.5`（14）五个目录；本车自挂 0 篇——Node 指南在 alpha.2 才落地）。**⚠ 这 55 篇才是本车真正的作者面向内容**，见核心变更 §0 |
 
 **探针**：14 键计数串本轮未复跑（口径命令未随文档归档，实测对不上存档值）——**记为未核实项**，以本表 blob 级复核为准；下轮同步前先在 rc.5 上重校准口径再跑三列对比。
 
 ---
 
-## 核心变更：结构重组 + Node 地板 + 认证/连接器缝族
+## 核心变更：结构重组 + Node 地板 + 认证/连接器缝族 + **55 篇指南整批进线**
+
+### 0. 55 篇官方指南：本车最被低估的一面（2026-11-27 补）
+
+初版本篇按「包结构 / 缝表 / 持久化 / Node」四层建档，**漏了指南这一层**——而它恰恰是作者面向断裂面最密集的地方。
+
+| 项 | 实测 |
+|---|---|
+| 篇数 | 145 → 200（**+55**，初版误记 54） |
+| 目录分布 | `v0.2.2-rc.1`（5）/ `v0.2.2-rc.2`（13）/ `v0.2.2-rc.3`（21）/ `v0.2.2-rc.4`（2）/ `v0.2.2-rc.5`（14）——**五个目录，初版误记为只挂 rc.2/rc.5 两个** |
+| 落地边界 | **全部在本车（alpha.1）落地**。指南目录名 = 变更所属版本 ≠ 落地版本；alpha.2 只补 1 篇（`node-24-22-3`） |
+| 内容性质 | 不是补充说明，是**API 断裂面清单**（见下表） |
+
+其中对插件作者影响最大的五族（技能侧已归并为 `VD-022-023-08..14`）：
+
+| 族 | 代表指南 | 本车实测 |
+|---|---|---|
+| **Cordis 4.x 内部 API 换代** | `rc.2/cordis-root-and-intercept-metadata` | `ctx.root` → `ctx[Context.root]`、`Service.config`→`.metadata`、`resolveConfig`→`resolveIntercept` 等**七项**；`symbols.root` 命中 rc.5=0 → 本车=3 |
+| **包导出面清理** | `rc.1|rc.2/package-export-cleanup` | 七个包子路径删除（`/brand`×5、`/presentation`、`/search`）；`rankByName` 移除 |
+| **客户端 UI + CSS 换代** | `rc.2/client-module-metadata`、`rc.3/settings-section-plugins-page` | 类名 `_<local>_<hash>`→`<hash>_<local>`、`data-plugin-css`→`data-plugin`+`data-path`；`settings.plugins.tab` 与两包删除；jobs/subagent/forge 迁 session panel |
+| **工具面换代** | `rc.3/working-directory-tool-removed`、`rc.5/list-agents-capacity` | `working_directory` 工具与包删除、`create_worktree`→`enter_worktree`、新增 `exit_worktree`、`list_agents` 返回 `{capacity,agents}`、office 三 skill→一 |
+| **错误模型体系化** | `rc.1/web-fetch-transport-error-codes` 等 | `SkillError`+`SKILL_INVALID_DEFINITION` 命中 rc.5=7→本车=64；工具与 web 错误码分类化 |
+
+**方法论教训（已写进 `dsh-version-docs-sync`）**：原来那套建档骨架（数据源 → 零 diff 表 → 包结构/缝表/持久化分层）**没有「官方指南」这一栏**。而指南是唯一由官方自己写下的"变更清单"——漏读它等于漏掉一整层作者面向断裂面。已确认：**包结构重组只影响 import 内部包路径的少数插件，而 Cordis API 与 CSS 类名换代影响面大得多。**
 
 ### 1. 组合层：包结构 47 处重组
 
@@ -71,9 +94,24 @@
 
 根 `package.json`：`>=24.9.0` → **`^24.22.3 || >=26.13.1`**。官方指南（alpha.2 落地的 `v0.2.3-alpha.1/node-24-22-3/`）说明动因：这两个版本是首批捆绑含 2026-11 undici 安全修复的 Node。影响 npm 安装、源码检出、Python SDK 的 `DSH_RUNTIME_MODE=node` 开发载体；**打包桌面应用与 SDK 捆绑可执行文件自带 24.22.3 运行时，不受影响**。伴生：a.2 把三处 v8 ignore 注释口径统一为 "supported Node releases use v2; the v1 adapter serves Node before 24.12, below the supported floor"（ptc-runtime-node `vm-modules.ts`、app-boot `resolver.ts`、boot/hmr `package-manifest.ts`）。
 
-### 5. 设置页/locale：无实质变化
+### 5. 设置页：**有实质变化**（初版误记「无实质变化」）；locale：未发现键改名
 
-`error.ts` 零 diff（无新错误码）；本轮未发现 locale 键改名/删除（14 键探针串未复跑，见未核实项）。
+**设置面（有变化，初版漏记）**：
+
+- `settings.plugins.tab` 槽**从 slot-catalog 删除**（rc.5 存在 → 本车不存在）；
+- `dsh-client-ui-settings-plugins` 与 `dsh-client-ui-settings-plugin-inventory` **两个包删除**；
+- 官方指南 `docs/upgrade-guide/v0.2.2-rc.3/settings-section-plugins-page/` 明确：Settings→内置插件页取消，
+  Settings→插件 改开 Plugins 页；`settings.section` 条目仍进 Settings，且在 Plugins 页对应 bundle 行/页也出现；
+  在 Plugins 页上 `close()` 只回上一视图、不关 Settings。
+- 迁移：`settings.plugins.tab` 贡献 → 迁 `settings.section` 页或 Plugins 页槽（如 `plugins.bundle.config`）。
+- 已在包结构删除清单里列出这两个包，但**其插件作者影响（自带设置页 tab 消失且不报错）初版没写**，现补。
+
+**错误码面（口径要精确）**：`packages/llm/llm/src/error.ts` **确实零 diff**（无新 LLM 错误码）；
+但本车**新增了 `packages/skill/skill/src/error.ts`**，把 `ctx.skills` 的 provider 校验错误从
+`TypeError`/`Error` 改为 `SkillError` + `SKILL_INVALID_DEFINITION`——「无新错误码」只对 LLM 面成立，
+对技能面**是错的**（技能侧命中共 7→64）。
+
+**locale**：本轮未发现 locale 键改名/删除（14 键探针串未复跑，见未核实项）。
 
 ---
 
@@ -86,6 +124,10 @@
 | 会话工作目录 | `tool-working-directory` 包 | **删除**（`working-directory` 服务保留，工具侧整并） |
 | 持久化 user/system/developer message | 旧 SHA | **载荷形状变化（SHA 重算）**——读写两侧都升级时透明；跨版本混读需自查 |
 | 插件装载判据 | 闸门 blob `2e4ca5736a77` | **同一 blob——判据不变** |
+| 设置页自带 tab | `settings.plugins.tab` + 两个设置页包 | **槽与包全删**，tab 静默消失；迁 `settings.section` 或 Plugins 页槽 |
+| 客户端 CSS 类名/样式属性 | `_<local>_<hash>`、`style[data-plugin-css]` | **`<hash>_<local>`、`style[data-plugin][data-path]`**（选择器全需改） |
+| Cordis 内部 API | `ctx.root`、`Service.config`、`resolveConfig` | **`ctx[Context.root]`、`Service.metadata`、`resolveIntercept`**（七项换代） |
+| 模型工具面 | 有 `working_directory`、`create_worktree`、`cordis_inspect_list` | **均删除/合并**；新增 `exit_worktree`；`list_agents` 返 `{capacity,agents}` |
 
 ---
 
@@ -98,13 +140,17 @@
 5. **五类 event 载荷形状变化**：直接解析 user/system/developer message 持久化 JSONL 的工具（如会话恢复器、token 统计器）在跨版本数据上要按 SHA 分支处理。
 6. **`ui-settings-plugins`/`ui-settings-plugin-inventory` 删除**：依赖这两个客户端挂载点的插件界面需迁到新位（`ctx.connectorAccounts`/Plugins 页域）。
 7. **新槽 `conversation.chat.aside` 可注入**：要在 transcript 旁挂 Session 级面板（summary/进度类）的插件有了官方席位——single 席位，先到先得；不使用者零动作。
+8. **⚠ 读 `ctx.root` 的插件会静默坏**：本车换成 Cordis 4.x，`ctx.root` 属性删除、改 `ctx[Context.root]` 符号键。JS 半拿 `undefined` 且**不报错**，TS 半编译期断。同一批还有 `Service.config`→`.metadata`、`resolveConfig`→`resolveIntercept`、`mergeIntercept`、`symbols.decorator`、`inject` 优先级反转、`isolate` 不回落——共七项（详见技能卡 `VD-022-023-08`）。
+9. **⚠ 客户端 CSS 选择器全需改**：类名从 `_<local>_<hash>` 变 `<hash>_<local>`，样式元素属性从 `data-plugin-css` 变 `data-plugin`+`data-path`。以类名或 `style[data-plugin-css]` 为锚的 e2e / 用户脚本 / 样式覆盖**全部假阴性**。样式归属也从"模块 factory 自己插"改为"renderer 统一装"（`meta.stylesheets`）（详见 `VD-022-023-10`）。
+10. **⚠ 设置页自带 tab 会静默消失**：`settings.plugins.tab` 槽与两个设置页包删除，迁移见 §5（详见 `VD-022-023-10`）。
+11. **⚠ 模型工具名有增删并**：`working_directory` 与 `create_worktree` 删除、`cordis_inspect` 合并、新增 `exit_worktree`、`list_agents` 返回形状变——prompt / skill / 评测集里提到这些工具的都要改（详见 `VD-022-023-11`）。
 
 ---
 
 ## 未核实项
 
 1. **14 键探针串未复跑**：`installSection=3` 等存档值的产生命令未随文档归档，本轮 grep 复现（行数口径=8、文件数口径=5）均对不上存档值（3）——不编数，整串记 PENDING，下轮先校准口径。
-2. 54 篇补挂指南的逐篇主题未读（`v0.2.2-rc.2`/`v0.2.2-rc.5` 目录增量，对作者面向的影响待下轮按篇扫）。
+2. ~~54 篇补挂指南的逐篇主题未读~~ → **2026-11-27 已核**：实际 **55 篇**（初版数错 1），分布在 `v0.2.2-rc.1`(5)/`rc.2`(13)/`rc.3`(21)/`rc.4`(2)/`rc.5`(14) **五个目录**（初版误记为两个）。已读并成卡 30 篇（五族见 §0 与 §5），归并为技能卡 `VD-022-023-08..14`；剩余 25 篇（CUA 6 / Forge 3 / 其它 16）按 description 归类未读正文。
 3. `connector/` 域 9 包与 `host/authentication-*` 的公开 API 面未逐包审（本车只确认缝表注册与包存在性）。
 4. `persistence` 五类 event 的载荷 diff 逐字段未列（以 SHA 重算事实 + types.ts 行号漂移佐证，具体字段差异待读 `types.ts:439-513` 区段）。
 5. 发布节奏：alpha 通道同日双车（03:45Z→09:57Z）、`latest`/`next` 未动的官方动因未说明。
@@ -126,6 +172,14 @@ git show dsh-v0.2.3-alpha.1:package.json | grep -A2 '"engines"'                 
 git ls-tree -r --name-only dsh-v0.2.3-alpha.1 -- packages | grep -E '^packages/[^/]+/[^/]+/package\.json$' | wc -l
 git show dsh-v0.2.3-alpha.1:packages/core/session/src/types.ts | grep -n 'SESSION_FORMAT_VERSION ='  # :90 恒 4
 git ls-tree -r --name-only dsh-v0.2.3-alpha.1 -- docs/upgrade-guide | grep -c 'guide\.md$'  # 200（rc.5 为 145）
+# 指南增量分布（本车 +55 篇，五个目录）
+comm -13 <(git ls-tree -r --name-only dsh-v0.2.2-rc.5 -- docs/upgrade-guide | grep 'guide\.md$' | sort) \
+         <(git ls-tree -r --name-only dsh-v0.2.3-alpha.1 -- docs/upgrade-guide | grep 'guide\.md$' | sort) \
+  | sed 's|docs/upgrade-guide/||;s|/.*||' | sort | uniq -c     # 5 rc.1 / 13 rc.2 / 21 rc.3 / 2 rc.4 / 14 rc.5 = 55
+
+# 本车新增技能错误模型（llm/error.ts 零 diff 但技能面新增）
+git ls-tree dsh-v0.2.3-alpha.1 packages/skill/skill/src/error.ts   # 有
+git ls-tree dsh-v0.2.2-rc.5  packages/skill/skill/src/error.ts     # 空（本车新增）
 npm view @deepseek-ai/dsh dist-tags --registry=https://registry.npmjs.org --json         # alpha=0.2.3-alpha.2（a.2 已接掌）；latest=next=0.2.2-rc.5
 ```
 
