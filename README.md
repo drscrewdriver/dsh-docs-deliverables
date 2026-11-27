@@ -120,7 +120,7 @@ dsh-docs-deliverables/
 │   ├── v0.2.2-rc.4/                     ← 【单主题修复车 2026-11-17】DeepSeek 拒答错误码 MALFORMED_RESPONSE → CONTENT_REFUSED（且拒答轮开始产出 usage 块）；liveshare worker 透传 ELECTRON_RUN_AS_NODE；实质 15 文件；闸门/seams/slot/vendor 全零
 │   ├── v0.2.2-rc.5/                     ← 【搜索默认值换代车 2026-11-18，0.2.2 线尾；2026-11-19 起接掌 latest】base 删 searchProvider → dsh-web 按模型路由自动选（DeepSeek 路由走 Messages 服务端搜索）；WebSearchRequest 加 llmProvider；设置页 8 语文案改名；实质 53 文件
 │   ├── v0.2.3-alpha.1/                  ← 【0.2.3 线开线·跨线重组车 2026-11-22】7260 files；包结构 47 处重组（connector/ 新域 9 包、experimental UI 转正、credentials→account）；engines.node 地板抬升 ^24.22.3；seams 重写新 10 缝；persistence 五类 event SHA 重算；slot +1 chat.aside；闸门 blob 跨线保持
-│   ├── v0.2.3-alpha.2/                  ← 【工程/文档收尾车 2026-11-22】实质 75 文件零行为变化；node-24-22-3 指南落地；npm alpha 接掌本版
+│   ├── v0.2.3-alpha.2/                  ← 【运行时统一车 2026-11-22】packages 零行为（3 文件注释），但构建/发布工具实质变更（Node 24.22.3 统一 / Electron 44.11.5 / SDK exe 钉死 / CI 闸改显式开关）；node-24-22-3 指南落地；npm alpha 接掌本版
 │   ├── v0.1.5-rc.1/changelog-alpha1-rc1.md  ← alpha.1 → rc.1 变更
 │   ├── v0.1.5-alpha.1/CHANGELOG.md
 │   ├── v0.1.3-alpha.2/CHANGELOG.md
@@ -180,7 +180,7 @@ dsh-docs-deliverables/
 
 ### 深度研究路径
 
-1. `source-analysis/v0.2.3-alpha.1/` — **最新**增量分析（0.2.3 线开线·跨线重组车：包结构 47 处重组 + engines.node 地板抬升 + seams 重写新 10 缝 + persistence 五类 event SHA 重算 + slot +1 `conversation.chat.aside`；闸门 blob 跨线保持）；`v0.2.3-alpha.2/`（工程/文档收尾车：node-24-22-3 指南落地）；0.2.2 线链：`v0.2.2-rc.5/`（搜索默认值换代，线尾，现 latest）← `v0.2.2-rc.4/`（CONTENT_REFUSED）← `v0.2.2-rc.3/`（deepseekChatImport）← `v0.2.2-rc.2/`（大重构车）← `v0.2.2-rc.1/`（纯 bump）← `v0.2.2-alpha.3/` ← `v0.2.2-alpha.2/`；0.2.1 线增量链：`v0.2.1-rc.5/`（契约精化车：reasoning body slot `rawText` 新增 + `text` 语义反转）← `v0.2.1-rc.4/` ← `v0.2.1-rc.3/` ← `v0.2.1-rc.2/` ← `v0.2.1-rc.1/` ← `v0.2.1-alpha.5/` ← `v0.2.1-alpha.4/`（闸门换代）← `v0.2.1-alpha.3/`（RBAC/CUA）← `v0.2.1-alpha.2/`（编排换代）← `v0.2.1-alpha.1/`（挂载制/mods 桥）← `v0.2.0-rc.2/` ← `v0.2.0-rc.1/` ← `v0.1.7-rc.2/` ← `v0.1.7-rc.1/`（契约换代 14 篇）← `v0.1.6-alpha.1/`（能力族 14 篇）
+1. `source-analysis/v0.2.3-alpha.1/` — **最新**增量分析（0.2.3 线开线·跨线重组车：包结构 47 处重组 + engines.node 地板抬升 + seams 重写新 10 缝 + persistence 五类 event SHA 重算 + slot +1 `conversation.chat.aside`；闸门 blob 跨线保持）；`v0.2.3-alpha.2/`（**运行时统一车**：把 Node 地板落实到桌面 lock / Electron / Python SDK exe / CI 闸四个载体；packages 零行为但工具实质变更；node-24-22-3 指南落地）；0.2.2 线链：`v0.2.2-rc.5/`（搜索默认值换代，线尾，现 latest）← `v0.2.2-rc.4/`（CONTENT_REFUSED）← `v0.2.2-rc.3/`（deepseekChatImport）← `v0.2.2-rc.2/`（大重构车）← `v0.2.2-rc.1/`（纯 bump）← `v0.2.2-alpha.3/` ← `v0.2.2-alpha.2/`；0.2.1 线增量链：`v0.2.1-rc.5/`（契约精化车：reasoning body slot `rawText` 新增 + `text` 语义反转）← `v0.2.1-rc.4/` ← `v0.2.1-rc.3/` ← `v0.2.1-rc.2/` ← `v0.2.1-rc.1/` ← `v0.2.1-alpha.5/` ← `v0.2.1-alpha.4/`（闸门换代）← `v0.2.1-alpha.3/`（RBAC/CUA）← `v0.2.1-alpha.2/`（编排换代）← `v0.2.1-alpha.1/`（挂载制/mods 桥）← `v0.2.0-rc.2/` ← `v0.2.0-rc.1/` ← `v0.1.7-rc.2/` ← `v0.1.7-rc.1/`（契约换代 14 篇）← `v0.1.6-alpha.1/`（能力族 14 篇）
 2. `source-analysis/v0.1.5-rc.2/` — 模块详解（13 篇，含插件迁移指引）；`source-analysis/v0.1.0-rc.5/` — 首版模块详解（14 篇，架构基线）
 3. `official-repo/docs/subsystems/` — 子系统官方文档（201 文件，中英对 + i18n）
 4. `dsh-015-notes.md` — 版本演进脉络
@@ -190,7 +190,7 @@ dsh-docs-deliverables/
 ## 版本说明
 
 - **官方文档镜像**: 基线 `dsh-v0.2.1-rc.3`（2026-10-23；rc.3↔rc.4 间 docs/ 整目录零 diff，镜像对 `dsh-v0.2.1-rc.4`（`504a01a957`，2026-10-26）仍逐字成立；rc.4↔rc.5 仅在 `docs/upgrade-guide/v0.2.1-rc.4/reasoning-body-props/` 新增一份三语 guide，镜像未同步拉取该新增；含 upgrade-guide / persistence-changes / defensive-patterns，生成 schema/目录 JSON 不收录；**已手动补入 `deliverables.md` Patch calls 段 + `tool-catalog.md` present 描述/inject 更新（源自 0.2.2-rc.1）**；**另已手动补入 0.2.2 线两篇新指南：`upgrade-guide/v0.2.2-rc.3/deepseek-refusal-code/`（三语，源自 rc.4）与 `upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/`（三语，源自 rc.5），镜像内 upgrade-guide 现 45 篇 guide.md**）
-- **源码解析**: 首版基于 v0.1.0-rc.5 快照；**最新全量分析为 v0.2.3-alpha.1/alpha.2**（2026-11-22 八轮：0.2.3 线开线·跨线重组车 + 收尾车，包结构 47 处重组 + engines.node 地板抬升 + 新缝族 10 条，闸门 blob 跨线保持）；0.2.2 线各版（alpha.2/alpha.3/rc.1..rc.5）已全部登条目；另附 rc.7 / 0.1.1-rc.2 / 0.1.2-rc.1 / 0.1.3-alpha.2 / 0.1.5-alpha.1 / 0.1.5-rc.1 的 CHANGELOG；0.2.1 线各版四件套 + 插件迁移指引；deliverables 族专项分析见 v0.2.2-rc.1/README
+- **源码解析**: 首版基于 v0.1.0-rc.5 快照；**最新全量分析为 v0.2.3-alpha.1/alpha.2**（2026-11-27 九轮按完整克隆复核：alpha.1 = 跨线重组车（包结构 47 处重组 + engines.node 地板抬升 + 新缝族 10 条 + 56 篇指南整批进线），alpha.2 = **运行时统一车**（四个分发载体钉到同一 Node 24.22.3），闸门 blob 跨线保持）；0.2.2 线各版（alpha.2/alpha.3/rc.1..rc.5）已全部登条目；另附 rc.7 / 0.1.1-rc.2 / 0.1.2-rc.1 / 0.1.3-alpha.2 / 0.1.5-alpha.1 / 0.1.5-rc.1 的 CHANGELOG；0.2.1 线各版四件套 + 插件迁移指引；deliverables 族专项分析见 v0.2.2-rc.1/README
 - **社区讨论**: 基于 GitHub Discussions **6321 篇**帖子（#13–#6442）
 - **DSH 运行版本**: 0.1.1-rc.2（主机环境）
 
