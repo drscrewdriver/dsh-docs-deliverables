@@ -1450,4 +1450,11 @@ alpha.1/alpha.2 同日双车（`d98f5d685192` / `4b399c39a6d1`，PR #8945/#8961�
 
 **与 §26 的形态对照**：0.2.2 线以「语义/默认值级静默变化」为主（探针结构性不可见）；0.2.3 开线则回到**结构性变化**（包重组 47 处、缝表重写）但闸门仍零换挡——差分脚本本轮要加核的第 5 处 = **包级 package.json 清单 diff**（47 处重组证明大线开线时差分法再次可见）。
 
+**2026-11-27 复核（@alpha.2 `4b399c39a6d1`）**：npm 态未动（`latest`/`next`=0.2.2-rc.5、`alpha`=0.2.3-alpha.2，alpha.2 已持稳五日无新车）；上表五行的锚点逐条重跑仍成立。新增两条与本文档其他篇同源的实测补充：
+
+- **设置面在 0.2.3 未断代**：`div.detailSections[data-plugin-config]` 位于 `packages/client/ui-plugin-manager/src/client/PluginManagerPage.tsx:729`（CSS `display:flex` 见 `PluginManagerPage.module.css:1528`），`plugins.{bundle.activation,item,bundle.config,row.config,detail.*}` 七槽在 `slot-contract.ts:143-185`——§二十六/§二十七的判据不变，仅行号漂移。
+- **locale 面未断代但补了两条硬约束**：`LOCALE_IDS=['zh','en']` 未变；`locale/<lang>.json` 必须与 `en.json` 同目录，否则 `package-meta.ts:134-135` 抛 `must share the English locale directory`。详见 [i18n-multilingual-guide.md §9](i18n-multilingual-guide.md)。
+
+作者面向的症状→处方卡片见技能包 `dsh-docs-deliverables-skill@0.2.1` 的 `dsh-plugin-peer-adapt`（0.2.2 线 `VD-021-022-01..06`、0.2.3 线 `VD-022-023-01..06`）。
+
 可复核命令与逐版数据层 → [v0.2.3-migration.md](v0.2.3-migration.md)、[../source-analysis/v0.2.3-alpha.1/README.md](../source-analysis/v0.2.3-alpha.1/README.md)。

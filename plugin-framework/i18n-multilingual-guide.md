@@ -1,6 +1,6 @@
 # 插件多语言适配指南（zh / en 内置 + ja / ko 等第三语言）
 
-> **适用**：DSH `0.1.2-rc.1` ~ `0.1.5-rc.x` 的 Web 客户端插件。
+> **适用**：DSH `0.1.2-rc.1` ~ `0.1.5-rc.x` 的 Web 客户端插件；§8（0.1.7+ 显示元数据）与 §9（2026-11-27 对 0.2.3-alpha.2 的补锚）覆盖到 0.2.3 线。
 > **数据源（权威源，非推断）**：`@deepseek-ai/dsh-client-locale` 类型声明（本机 `~/.dsh/profiles/node_modules/@deepseek-ai/dsh-client-locale` = `0.1.2-rc.1`；`dsh` CLI 内嵌副本同版）+ `mine-dsh-plugins/*` 五个插件的实际代码。
 > **配套**：[client-ui-extension-seams.md](client-ui-extension-seams.md)（接缝实证）、[dsh-plugin-template/](dsh-plugin-template/)（骨架）。
 
@@ -285,5 +285,21 @@ note 的 Consequences 段明确：**漏掉语言文件或漏声明导出，会�
 
 ---
 
-*文档生成时间：2026-09-15（§8 于 2026-09-25 按 `dsh-v0.1.7-rc.1` 增补）*
-*数据源：`@deepseek-ai/dsh-client-locale@0.1.2-rc.1` 类型声明（`LocaleRuntime` / `locale-settings`）、`@huanlin/dsh-plugin-better-locale@0.4.3` README、本仓库 `mine-dsh-plugins/*` 源码*
+## 9. 0.2.3 实测补充（2026-11-27 @ `dsh-v0.2.3-alpha.2` = `4b399c39a6d1`）
+
+§8 的契约在 0.2.3 线**未变**，本轮把三条过去只写行为、没写死锚点的规则补齐成可复核断言：
+
+| 事实 | 锚点 | 值得注意的点 |
+|---|---|---|
+| 元数据扫描实现 | `packages/boot/app-boot/src/package-meta.ts:124-137`（`dictionariesOf()`）、`:179`（读 `en.json`） | 首轮建档时引用的是 `:104-112,:151`——**行号已漂移**，按符号名 grep 更稳 |
+| **语言文件必须与 `en.json` 同目录** | 同文件 `:134-135`：`${resource}: ${file} must share the English locale directory ${dirname(englishPath)}` | 插件若把 `exports` 里的 `./locale/*.json` 指到 `dist/locale/` 之类分叉目录，宿主按 specifier 解析后比对目录 → **直接抛错**，不是静默回退。这是 §8.4「打包注意」之外的第二类翻车 |
+| 文件名即语言 id | 同文件 `:130-131`（`LANGUAGE_ID` 校验）、`:133`（重复 id 抛 `duplicates locale`） | `pt-BR.json` 这类带地区的文件名不合法；要 `pt.json` |
+| 宿主**实发**语集 = 8 语 | `scripts/shipped-locales.ts:2` → `SHIPPED_LOCALE_IDS = ['en','zh','ja','es','fr','de','ru','pt']` | **无 it / 无 ko**；`client/locale/tests/apply.client.spec.ts:159` 用它断言语言选择器选项集 |
+| 宿主**可切**语言仍只有两语 | `packages/client/locale/src/locale-settings.ts:15` `LOCALE_IDS = ['zh','en']` | 「资源发 8 语」与「UI 可切 2 语」是两件事：插件 ship 10 语字典属无害前向兼容，别写成「用户已可切到 ja/ko」 |
+
+**写作纪律**：讲「插件该做几语」时说 10 语（生态口径，见 `dsh-docs-deliverables-skill` 的 `dsh-plugin-dev` §5）；讲「宿主能消费几语」时钉上表两个常量（8 / 2），两口径不要混。
+
+---
+
+*文档生成时间：2026-09-15（§8 于 2026-09-25 按 `dsh-v0.1.7-rc.1` 增补；§9 于 2026-11-27 按 `dsh-v0.2.3-alpha.2` 增补）*
+*数据源：`@deepseek-ai/dsh-client-locale@0.1.2-rc.1` 类型声明（`LocaleRuntime` / `locale-settings`）、`@huanlin/dsh-plugin-better-locale@0.4.3` README、本仓库 `mine-dsh-plugins/*` 源码、`deepseek-harness@0.2.3-alpha.2`（`4b399c39a6d1`）源码实测*

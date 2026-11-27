@@ -136,7 +136,7 @@ dsh-docs-deliverables/
 │   ├── submission-guide.md             ← awesome-dsh-plugin 投稿步骤
 │   ├── v0.1.5-migration.md             ← 0.1.5 插件迁移专项
 │   ├── v0.2.2-migration.md             ← 0.2.2 线迁移总览（primitives 导出面删除实测 + CSS Anchor 裁决；本树仅精选，plugin-framework/ 全量索引见其 README）
-│   ├── v0.2.3-migration.md             ← 0.2.3 线迁移总览（前置建档：Node 地板抬升 + 包重组 47 处迁址对照 + 新缝族 10 条 + persistence 五类 event SHA）
+│   ├── v0.2.3-migration.md             ← 0.2.3 线迁移总览（Node 地板抬升 + 包重组 47 处迁址对照 + 新缝族 10 条 + persistence 五类 event SHA + 作者面向 VD 卡 ID 索引）
 │   └── dsh-plugin-template/            ← 可直接复制的插件骨架（含 client 半包）
 │
 ├── website-reference-en/               ← 英文网站 reference 索引

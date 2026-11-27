@@ -55,6 +55,7 @@ dsh plugin --profile web add /path/to/your-plugin
 | **[v0.2.1-migration.md](v0.2.1-migration.md)** | **0.2.1 线迁移总览（合并处方主文档）** | 0.1.7/0.2.0 → 0.2.1（alpha.1～rc.4）：闸门双时代判世代（纯 peer / engines.dsh 裁决）、逐段证据在 source-analysis/v0.2.1-* |
 | **[v0.2.2-migration.md](v0.2.2-migration.md)** | **0.2.2 线迁移总览（事故驱动）** | primitives `useAnchoredPosition` 导出面删除实测边界（rc.2，非指南标题版 alpha.2）；CSS Anchor 迁移三选一裁决；能力降级仅限 W3C 标准探测；peer 四条写法纪律 |
 | **[v0.2.3-migration.md](v0.2.3-migration.md)** | **0.2.3 线迁移总览（前置建档）** | **宿主 Node 地板抬升 `^24.22.3 \|\| >=26.13.1`（部署/CI 钉版跟进）；包结构 47 处重组迁址对照表（走 `ctx.*` 公开缝零动作）；新缝族 10 条（deepseekAuth 等，全加性）；持久化五类 event SHA 重算按 SHA 分支；闸门九 tag 同 blob、枚举串加 0.2.3-alpha 两行** |
+| **[i18n-multilingual-guide.md](i18n-multilingual-guide.md) §9** | 多语言元数据补锚（2026-11-27 @0.2.3-alpha.2） | `locale/<lang>.json` 必须与 `en.json` **同目录**（否则抛 `must share the English locale directory`）；宿主实发 8 语（无 it/ko）vs 可切 2 语（zh/en）两口径 |
 | **[v0.1.7-migration.md](v0.1.7-migration.md)** | **v0.1.7 迁移指南（可操作版）** | **设置席位 API 换代（`installSection` 删除 → `configure`）、peer 范围强制（`engines.dsh` 无效）、`settings.yaml` 移除、`patchReload` 移除、HMR 改名、会话 V4、本地化显示元数据** |
 | **[v0.1.5-migration.md](v0.1.5-migration.md)** | **v0.1.5 迁移指南**（历史） | **Token/Permission/Inbox/Adapter 全面迁移**；其设置席位部分已被 v0.1.7 取代 |
 | **[v0.1.5-migration-addendum.md](v0.1.5-migration-addendum.md)** | **v0.1.5 迁移补充（实战校准）** | **插件启动 await、firehose seed 盲区、设置席位单注册、peer 预发布陷阱、宿主 LLM 目录接缝** |
@@ -155,3 +156,4 @@ v0.1.5 的插件迁移深度指南参见：[source-analysis/v0.1.5-rc.2/plugin-m
 *数据源：`deepseek-ai/deepseek-harness` 仓库 `dsh-v0.1.5-alpha.1` ~ `dsh-v0.1.5-rc.2`*
 *2026-09-29 更新：检出推进至 `dsh-v0.2.0-rc.1`（`4878cdabd8`）；新增 v0.2.0-migration.md、compatibility-guide §二十二、upgrade-pitfalls §九*
 *2026-11-16 更新：0.2.2 线补档——新增 v0.2.1-migration.md（回溯补写）与 v0.2.2-migration.md（事故驱动：primitives 导出面删除实测边界 rc.2、CSS Anchor 迁移裁决、peer 四条写法纪律）；compatibility-guide 追加 §二十六*
+*2026-11-27 更新：按 `dsh-v0.2.3-alpha.2`（`4b399c39a6d1`）复核——v0.2.3-migration.md 增「作者面向卡片索引」（与 `dsh-docs-deliverables-skill@0.2.1` 的 VD 卡 ID 对齐）并复核 npm 态未变（alpha.2 五日持稳）；i18n-multilingual-guide 增 §9（locale 同目录硬约束 + 宿主 8 语/可切 2 语两口径）*
