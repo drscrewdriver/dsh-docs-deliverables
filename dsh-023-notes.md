@@ -196,6 +196,8 @@ seams +8/0（connectors/environments/im/piAiProviders/readAloud/sharedTexture/te
 | import 宿主内部包路径（`*/brand` 等） | 🔴 七个子路径删除 | — | 🟡 包改名 | — |
 | 自带 `ctx.emit` 首错中断假设 | — | — | — | 🟡 改按 `AggregateError.errors` |
 
+**Computer Use 专项**（官方 CUA skill = `guidance.ts` 系统提示段 `computer-use:dsh-cua` + `cua`/`cua_run_code` 工具面，四车逐版变化与 alpha.4 五篇指南）→ [plugin-framework/computer-use-skill-changes.md](plugin-framework/computer-use-skill-changes.md)。
+
 **发版纪律**：枚举式 `engines.dsh` 每个 tag 一行（alpha 也换 runtime 字符串）；`caret`/有界区间免动；闸门 blob 未换挡 ≠ 可以不做适配（a.3/a.4 的断裂都在 blob 之外）。
 
 ---
