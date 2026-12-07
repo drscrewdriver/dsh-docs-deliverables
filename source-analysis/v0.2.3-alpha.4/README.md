@@ -16,7 +16,7 @@
 | 根 `engines.node` | **保持 `^24.22.3 \|\| >=26.13.1`**（`package.json`） |
 | `docs/capability-seams.md` | **缝名 +10 / −1**（文件 `git diff --numstat` = 62 插 / 10 删；新增见核心变更 §1/§7，移除 `ctx.sessionFileReferences`） |
 | `packages/extensions/cordis-client-runner/src/client/slot-catalog.ts` | **key +2 / −1**（新增 `conversation.chat.user-actions`、`conversation.session.panel.activity.icon`；删 `conversation.session.panel.indicator`） |
-| 包结构 `packages/**/package.json` | **419 → 435**（+16 / −0），见核心变更 §1/§7/§9 |
+| 包结构 `packages/**/package.json` | **包总数 428 → 444**（+16 / −0；diff 记 419 改 + 16 增），见核心变更 §1/§7/§9 |
 | `docs/upgrade-guide/` 主题 | **231 → 255**（+24，全挂 `docs/upgrade-guide/v0.2.3-alpha.3/` 目录，见核心变更 §9） |
 | `docs/persistence-catalog.md` | blob `65207abc0312` → `5e8fff0d65ed`（event 名集合未变，见「锚点刷新」） |
 | `packages/skill/skill/src/index.ts`（`ctx.skills` 注册面） | blob `974b35ce0f02` → `25218a8484df`（事实未变，见「锚点刷新」） |
@@ -133,7 +133,7 @@
 - **desktop 新增公开 Development 通道**：指南 `desktop-three-channels`（三通道：普通 / 远程 / Development），desktop-files 远程面见 `desktop-files-remote`。
 - **LiveShare**：插件 offer 改为**等 bundle 就绪再发**（指南 `liveshare-plugin-offer-waits-for-bundles`）。
 - **CUA 相关 5 篇**：`cua-application-authorization`、`cua-macos-other-spaces`、`cua-macos-window-obscured`、`cua-system-input-default`、`macos-cua-foreground-input`（`desktop-three-channels`/`desktop-files-remote` 同族），面向官方 Computer Use 子系统，非插件契约面。
-- **新增 16 包**（`419 → 435`，+16/−0，全加性）：
+- **新增 16 包**（包总数 `428 → 444`，+16/−0，全加性；`git diff --name-status` 记 419 改 + 16 增）：
   `packages/boot/remote-config`、`packages/client/ui-react`、`packages/core/session-data`、`packages/core/session-store`、`packages/experimental/client-ui-environment`、`packages/experimental/client-ui-im-connector`、`packages/experimental/im-connector`、`packages/experimental/im-connector-lark`、`packages/experimental/im-connector-qq`、`packages/experimental/im-telegram-store`、`packages/experimental/session-auto-resume`、`packages/experimental/tool-environment`、`packages/fs/fs-env`、`packages/session/session-data-persisted`、`packages/util/bwrap`、`packages/util/file-operations`。
 - **`packages/client/ui-react`**（`@deepseek-ai/dsh-client-ui-react`，`0.2.3-alpha.4`）：描述即「React, React DOM, and TanStack Virtual, provided to the browser module table by one replaceable row」——`dsh.client{platform:"web", immediately:true}`，`exports` 含 `.` 与 `./client`。**它是往浏览器模块表提供 react/react-dom/TanStack Virtual 的可替换行**，不是新的 UI 库；`ui-primitives` 的 devDeps react/react-dom 仍 `^19.3.1`（随 alpha.3 的 React 19 换代，本车未再动）。注意 `packages/client/ui-primitives/src/index.ts` **仍不存在**（只有 `src/client/` 与 stub `src/index.js`），alpha.3 的「包根 → `/client`」纪律继续有效。
 
@@ -177,7 +177,7 @@
 | `persistence-catalog`（`docs/persistence-catalog.md`） | `65207abc0312` | `5e8fff0d65ed` | **event 名集合未变**（本车无新增/删除 event 名），纯 blob 漂移 |
 | `skill seam`（`packages/skill/skill/src/index.ts`） | `974b35ce0f02` | `25218a8484df` | `ctx.skills` 注册面事实未变，blob 漂移 |
 | `slot-catalog.ts` | — | — | **+2 / −1**（见 §5），key 集合变化需重算锚 |
-| 包清单 `packages/**/package.json` | 419 | 435 | +16/−0，新增名单见 §9 |
+| 包清单 `packages/**/package.json` | 428 | 444 | +16/−0（419 个改动 + 16 个新增），新增名单见 §9 |
 
 ---
 

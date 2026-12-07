@@ -19,7 +19,7 @@
 | `packages/llm/llm/src/error.ts` | **零 diff**（blob `4714f4ee07b0`）——无新错误码 |
 | 根 `engines.node` | **`>=24.9.0` → `^24.22.3 \|\| >=26.13.1`**（undici 2026-11 安全修复驱动） |
 | `vendor/` / `pnpm-lock.yaml` | 换 blob（跨线必然） |
-| 包结构 | **47 处包级 package.json 变动**（+31 包 / −16 包，含整个 `connector/` 新域），见核心变更 §1 |
+| 包结构 | **47 处包级 package.json 变动**（`--no-renames` 记 +35 / −12，含 10 处改名；总数 383 → 406，净 +23），含整个 `connector/` 新域，见核心变更 §1 |
 | `packages/bundle/base/cordis.patch.yml` | **+15/−4**：+`deepseek-auth`/`cli-account`/`upstream-skills` 三服务、−`tool-working-directory`；plan-mode 措辞微调 |
 | `docs/upgrade-guide/` | **145 → 200 篇（+55）**（主干积累的 55 篇整批进线，挂在 `v0.2.2-rc.1`（5）/`rc.2`（13）/`rc.3`（21）/`rc.4`（2）/`rc.5`（14）五个目录；本车自挂 0 篇——Node 指南在 alpha.2 才落地）。**⚠ 这 55 篇才是本车真正的作者面向内容**，见核心变更 §0 |
 
