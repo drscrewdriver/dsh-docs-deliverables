@@ -1438,7 +1438,7 @@ rc.2 大重构车（seams 8 面重排 / 包 +6−5 / cookie 431 修复）与 rc.
 
 ## 二十七、0.2.3 线开线接缝速查（2026-11-22，前置建档）
 
-alpha.1/alpha.2 同日双车（`d98f5d685192` / `4b399c39a6d1`，PR #8945/#8961），**闸门 blob `2e4ca5736a77` 跨线保持（九 tag 连续同一）**、`SESSION_FORMAT_VERSION` 恒 4、`error.ts` 零 diff——装载判据不变，变化在**环境地板 + 包结构 + 加性缝**三层：
+alpha.1/alpha.2 同日双车（`d98f5d685192` / `4b399c39a6d1`，PR #8945/#8961），**闸门 blob `2e4ca5736a77` 跨线保持（至 alpha.4 已在 11 个 tag 连续同一：0.2.2 七车 + 0.2.3 四车）**、`SESSION_FORMAT_VERSION` 恒 4、`error.ts` 零 diff——装载判据不变，变化在**环境地板 + 包结构 + 加性缝**三层，alpha.3/alpha.4 增量见 §28/§29：
 
 | 接缝 | 版本 | 变更 | 插件侧判据 |
 |---|---|---|---|
@@ -1458,3 +1458,36 @@ alpha.1/alpha.2 同日双车（`d98f5d685192` / `4b399c39a6d1`，PR #8945/#8961�
 作者面向的症状→处方卡片见技能包 `dsh-docs-deliverables-skill@0.2.1` 的 `dsh-plugin-peer-adapt`（0.2.2 线 `VD-021-022-01..06`、0.2.3 线 `VD-022-023-01..06`）。
 
 可复核命令与逐版数据层 → [v0.2.3-migration.md](v0.2.3-migration.md)、[../source-analysis/v0.2.3-alpha.1/README.md](../source-analysis/v0.2.3-alpha.1/README.md)。
+
+## 二十八、0.2.3-alpha.3 客户端换代接缝速查（2026-11-30）
+
+> 来源：`dsh-version-docs-sync` 对 `dsh-v0.2.3-alpha.2 → dsh-v0.2.3-alpha.3`（`841f76d3c5`，npm `alpha` 现值）首跑。本车是 **0.2.3 线首个功能大车**（6033 files、5582 实质），与 §27 的 alpha.1/2（重组/近空）不同：**闸门 blob / locale / cordis-root / skill-seam / `SESSION_FORMAT_VERSION`(=4) / `engines.node` 零 diff 或值不变**，断裂集中在客户端运行时与导入面——差分脚本本车新增第 6 处需核 = **包根 export/stub 形态与 React 版本**（导出面从包根「消失」不产生包增删，也不碰 plugin-compatibility.ts，与 §26 同属「差分法不可见」类）。
+
+| 接缝 | 版本 | 变更 | 插件侧判据 |
+|---|---|---|---|
+| **三包转 `immediately` 动态插件包** | =a.3 | `dsh-client-ui-{primitives,slots,dockkit}` 包根 `src/index.ts` 删→stub `src/index.js`（仅 `apply(){}`）；导出迁 `src/client/index.ts`→`lib/client.js`；`types`→`lib/types/client/`；新增 `./client` export + `dsh.client{immediately:true}` | 从包根 import **值**运行期拿空；改写 `<package>/client`。TS 类型面保留兼容（root types 与 /client 同一声明），故 tsc 可过、崩在运行期。`dsh-client-store` 不变 |
+| **React 18 → 19** | =a.3 | 共享模块表 18.3→19.3，不再支持 18；ui-primitives devDep `^18.2.0`→`^19.3.1` | 自带 React 18 副本的元素不渲染；`ReactDOM.render`/`findDOMNode`/字符串 ref/函数组件 `defaultProps` 等抛错；ref 现为普通 prop |
+| **新错误码 `INVALID_TOOL_ARGUMENTS`** | =a.3 | `error.ts` +1/0 删；非法工具参数从 `MALFORMED_RESPONSE` 独立，入默认 `retryableCodes` | 按错误码分类 error finish/`turn/end` 处补该码；自定义 `retryPolicy` 酌情加；`ctx.llm.providerRetryPolicy(<provider>)` 校验 |
+| **General Settings 行迁 group item 槽** | =a.3 | slot +12/0（`settings.general.group` + 5 .item 子槽等）；内置行从 `settings.general.item` 迁入 group item 槽 | shadow 内置行的旧「`settings.general.item`+行 ID」不再遮蔽→改目标槽 + `PropsRuntime` 泛型；加性贡献仍支持 |
+| **seams +8 / 包 406→428** | =a.3 | 新缝 `connectors`/`environments`/`im`/`piAiProviders`/`readAloud`/`sharedTexture`/`textToSpeech`/`tools.execute`；`tool-executor-{native,ptc}`→`tool-registry-*`、`document/tool-office`→`tool-document`；新增一批 `experimental/*` | 加性/重命名；走公开 `ctx.*` 缝零动作；import 宿主内部包路径者跟改名 |
+
+**指南目录名 ≠ 落地版本（本车又一例）**：+30 指南全挂 `docs/upgrade-guide/v0.2.3-alpha.2/` 目录（含 `client-packages-dynamic-plugins`、`react-19-client-runtime`、`general-settings-group-slots`、`invalid-tool-arguments-code`），但行为**落地在 alpha.3**——照目录名写 peer 上界会误挡 alpha.2。症状→处方卡片见技能包 `dsh-plugin-peer-adapt` 的 `VD-022-023-16..19`；逐版数据层 → [../source-analysis/v0.2.3-alpha.3/README.md](../source-analysis/v0.2.3-alpha.3/README.md)、[v0.2.3-migration.md](v0.2.3-migration.md) §四点五。
+
+## 二十九、0.2.3-alpha.4 Session 数据层拆包接缝速查（2026-12-05）
+
+> 来源：`dsh-v0.2.3-alpha.3 → dsh-v0.2.3-alpha.4`（`da0d9842537f`）= **737 commits / 4005 files / +141102 / −30538**。**闸门 blob `2e4ca5736a77` 11 tag 连续零换挡**、`SESSION_FORMAT_VERSION` 仍 **4**、根 `engines.node` 仍 **`^24.22.3 || >=26.13.1`**、`docs/persistence-catalog.md` event 名集合未变——**装载判据与会话文件框架零动作**，断裂在**服务归属与调用形态**（`dsh-session` 不再是插件）。差分脚本本车要加核的第 7 处 = **`packages/**/package.json` 的 `name`→是否带 `apply`**（插件退化为类型包不产生「包删除」，与 §26/§28 同属「差分法不可见」类）。
+
+| 接缝 | 版本 | 变更 | 插件侧判据 |
+|---|---|---|---|
+| **`dsh-session` 不再是插件** | =a.4 | 无 `apply`/默认导出；`dsh-session-store`（`packages/core/session-store/`）提供 `ctx.sessions`；`Session`/`SessionStore`/`SessionPreparation`/`foldSurface`/`canonicalHeader`/`headerEquals`/`validateSessionLog` 等实现迁 `-store` | 组合行 `dsh-session` → `dsh-session-store`，否则 `invalid plugin, expect function or object with an "apply" method`；import 同上迁 |
+| **会话构造改 `ctx.sessionData`** | =a.4 | 新包 `dsh-session-data`（抽象服务）+ `dsh-session-data-persisted`（提供者）；`Session.create/fromRestore`、`SessionStore.create/prepare/fork` 与四个 Options 类型全删；`/surface`、`/fork`、`/locale/*.json` 子路径删（`ERR_PACKAGE_PATH_NOT_EXPORTED`） | 改 `ctx.sessionData.create`、`open(id,{mode:'write'\|'read'})`、`ctx.sessions.prepare(data,opts)`、`parent.readonlyView().fork`、`Session.fromData(data,{mode:'create'\|'restore'})`；未挂提供者则 AgentLoop 不加载、创建失败；`foldRequestHeader` 无替代（最后一条 `request/header` + `canonicalHeader`，或 `session.requestHeader()`） |
+| **空 seed 语义** | =a.4 | 显式 `seed: []` 且无 fork 血缘时不再在 seq 0 追加 `session/end-seed` | 后续事件 **seq 全体 −1**；按固定 seq/「第一条是 end-seed」定位的工具要改；`dsh-permission-presets` 按新会话记 `defaultPreset` |
+| **Cordis 派发语义** | =a.4 | `ctx.emit()` 跑完所有监听器并把同步异常聚成 `AggregateError`（`errors` 按监听器顺序）；promise rejection 只记日志；当轮被移除的监听器不再执行（`emit/parallel/serial/bail/waterfall/events.dispatch` 一致） | `catch` 改按 `AggregateError.errors`；依赖「首错中断 → 后续不跑」的副作用要重审（现在一定会跑）；勾子/waterfall 移除监听器变确定性行为 |
+| **槽 +2/−1 与 chat 渲染器** | =a.4 | 删 `conversation.session.panel.indicator`；新增 `conversation.chat.user-actions`、keyed `conversation.session.panel.activity.icon`；`conversation.chat.node` 渲染器改由槽 props 取 `usePresentation`，`PresentationInjected` 删 | 面板指示改 `ctx.sessionActivities.registerSource`；`ChatNodeHookContext.usePresentation`、`ChatPresentationPolicy.programCallsOpen` 变必填（tsc 断）；向被删槽注入 = 静默无渲染 |
+| **工具父级令牌** | =a.4 | `ToolExecutionInput.parent`/`ToolExecution.parent` 由 token 变 `ToolCallParent = { token, environment }` | 构造处补 `environment`；结构相等比较要改 |
+| **Remote 命名空间 + 外部依赖** | =a.4 | `session.modelCatalog`→`models.catalog`、`session.initializeDefaultModel`→`models.initializeDefaultModel`；`session/*WorkspacePath*`→`desktopFiles/canOpen|open|applications`；`nativeOpen` 配置 `session-controller` 行 → `workspace-files` 行；`workspaceDesktop()`→`hostDesktop()`；messageFeedback 先解析活会话，`feedback/committed` 删除；pi-ai `1.3.0`→`1.8.0`（目录 −310/+362，请求默认 7 条，413 → `CONTEXT_WINDOW_EXCEEDED`）；环境协议 `3`→`{major:1,minor:0}`，daemon `daemon-1.js`，旧 daemon 报 `ENVIRONMENT_DAEMON_UPGRADE_REQUIRED`；PTC 状态丢失走 `ptc-runtime/state-lost` | RPC/缝名不存在或配置加载失败（`nativeOpen` 留旧行）；自定义 PTC provider 调 `reportStateLoss(owner)` |
+| **seams 缝名 +10/−1 / 包 419→435（+16/−0）** | =a.4 | 新缝 `ctx.sessionData`、`ctx.sessionAutoResume`、`ctx.toolEnvironments`、`ctx.environmentOption`、`ctx.remoteConfig`、`ctx.sidechat`、`ctx.imConnector`、`ctx.imConnectorController`、`ctx.modelController`、`ctx.desktopFiles`；移除 `ctx.sessionFileReferences`；新增 16 包（session-data/-store、session-data-persisted、ui-react、remote-config、experimental im/environment/session-auto-resume/tool-environment、fs-env、util/{bwrap,file-operations} 等） | 全加性（除 `sessionFileReferences`）；走公开 `ctx.*` 缝零动作；用 `ctx.sessionFileReferences` 的改 `session.readonlyView()`/desktopFiles 面 |
+
+**`engines.node` 未变（本车明确）**：根 `package.json` 仍 `^24.22.3 || >=26.13.1`——§27 的部署面结论原样适用，无需再抬 Node。**枚举式 `engines.dsh` 清单**：本车闸门 blob 与 alpha.3 逐字节相同，只需补 runtime 字符串 `0.2.3-alpha.3`、`0.2.3-alpha.4` 两行（判定逻辑零动作）。
+
+**指南目录名 ≠ 落地版本（第三例）**：+24 篇全挂 `docs/upgrade-guide/v0.2.3-alpha.3/`（`session-data-package`、`session-store-package`、`session-construction-data`、`session-empty-seed`、`cordis-emit-error-isolation`、`cordis-listener-removal-snapshot`、`pi-ai-request-defaults`、`environment-protocol-1`、`tool-call-parent`、`ptc-state-loss` 等），行为**落地在 alpha.4**。逐版数据层 → [../source-analysis/v0.2.3-alpha.4/README.md](../source-analysis/v0.2.3-alpha.4/README.md)、[v0.2.3-migration.md](v0.2.3-migration.md) §六。
