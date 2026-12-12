@@ -12,7 +12,7 @@
 |------|------|------|------|
 | **官方文档** | `official-repo/` | GitHub 官方仓库 | docs/ 完整镜像（基于 `dsh-v0.2.1-rc.3`；rc.3↔rc.4 间 **docs/ 整目录零 diff**，镜像内容对 `dsh-v0.2.1-rc.4` 逐字成立；**rc.4↔rc.5 仅在 `docs/upgrade-guide/v0.2.1-rc.4/reasoning-body-props/` 新增 1 份三语 guide（其余 同基线零差异，本镜像未含 rc.5 新增部分，镜像可手动补或等下一轮基线刷新）**；726 文件 / 10 子目录，含 upgrade-guide、persistence-changes、defensive-patterns；生成物 schema/目录 JSON 不收录） |
 | **社区讨论** | `dsh-discussion-summary/` | GitHub Discussions 6321 篇 | 高质量帖子、bug 分析、插件仓库归类、增量批次 |
-| **源码解析** | `source-analysis/` | StudyDocs + 各版本 CHANGELOG | 架构总览 + 模块深度解析（v0.1.0-rc.5 首版 / v0.2.1-rc.5 最新；0.1.6 起为大版本增量目录链） |
+| **源码解析** | `source-analysis/` | StudyDocs + 各版本 CHANGELOG | 架构总览 + 模块深度解析（v0.1.0-rc.5 首版 / **v0.3.0-alpha.1 最新**；0.1.6 起为大版本增量目录链） |
 | **插件框架** | `plugin-framework/` | 开发实践文档 | 文件结构、版本策略、兼容性、投稿指南、插件骨架模板 |
 
 此外还有：
@@ -20,6 +20,7 @@
 - `discussion-issues/` — 按子系统分解的 Discussion 故障排查文档（9 个子系统）
 - `dsh-015-notes.md` — DSH 版本变更矩阵（0.1.1→0.1.5），含**插件侧模块可用性矩阵**（28模块×3版本档 + 8项能力接口变更），源码解析版本规划的导航伴侣
 - `dsh-023-notes.md` — **0.2.2-rc.5 → 0.2.3-alpha.4 完整变更记录**：四车逐版「版本小计」（提交/文件/±行/换挡）+ 跨车守恒面横向对照 + 插件作者时间线，一条命令可复跑
+- `plugin-framework/v0.3.0-migration.md` — **0.2.3-alpha.4 → 0.3.0-alpha.1 迁移总览**（执行宿主改名车 + Session 状态层上移车，17 节；数据层在 `source-analysis/v0.3.0-alpha.1/`）
 - `dsh-version-migration-guide.md` — 跨插件版本迁移统一指南（7+5插件适配经验 + 决策树 + 专项报告索引 + 生态插件依赖迁移明细 + 类型优化workaround）
 
 > **本文件是目录结构介绍的唯一权威源。新增/移除目录后必须同步更新：四大板块表、目录结构树、「增量批次记录」表、推荐阅读路径。**
@@ -125,6 +126,7 @@ dsh-docs-deliverables/
 │   ├── v0.2.3-alpha.2/                  ← 【运行时统一车 2026-11-22】packages 零行为（3 文件注释），但构建/发布工具实质变更（Node 24.22.3 统一 / Electron 44.11.5 / SDK exe 钉死 / CI 闸改显式开关）；node-24-22-3 指南落地；npm alpha 接掌本版
 │   ├── v0.2.3-alpha.3/                  ← 【客户端换代车 2026-11-28】6033 files；React 18→19；三包转 immediately 动态包（值导出迁 <pkg>/client，包根只剩 apply() stub）；General Settings 行迁 group item 槽（slot +12/0）；新错误码 INVALID_TOOL_ARGUMENTS；闸门/SESSION_FORMAT/engines.node 零换挡
 │   ├── v0.2.3-alpha.4/                  ← 【Session 数据层拆包车 2026-12-05】dsh-session 退化为纯库（服务提供者拆成 dsh-session-store）；Session 构造改 ctx.sessionData；空 seed 不再写 end-seed（seq −1）；ctx.emit 聚合 AggregateError；slot +2/−1；包 428→444；闸门 blob 11 tag 连续
+│   ├── v0.3.0-alpha.1/                  ← 【0.3.0 线开线·执行宿主改名车 2026-12-11】3763 files；environment* 全族改名 exec-host*（包/缝/错误码/工具契约/持久字段/daemon 路径）；Session State Map 迁 ctx.sessionData（evaluateState 与投影 checkpoint 六方法删）；Agent 创建改 ctx.agents 且 agent-loop 的 agents 配置删除；sessionActivities→sessionPanelActivities；slot +5/0；seams +6/−3；持久化 7 个 SHA 换值；包 435→445；指南 255→277；闸门 blob 12 tag 连续但 peer 上界 <0.3.0-0 失效
 │   ├── v0.1.5-rc.1/changelog-alpha1-rc1.md  ← alpha.1 → rc.1 变更
 │   ├── v0.1.5-alpha.1/CHANGELOG.md
 │   ├── v0.1.3-alpha.2/CHANGELOG.md
@@ -140,7 +142,8 @@ dsh-docs-deliverables/
 │   ├── submission-guide.md             ← awesome-dsh-plugin 投稿步骤
 │   ├── v0.1.5-migration.md             ← 0.1.5 插件迁移专项
 │   ├── v0.2.2-migration.md             ← 0.2.2 线迁移总览（primitives 导出面删除实测 + CSS Anchor 裁决；本树仅精选，plugin-framework/ 全量索引见其 README）
-│   ├── v0.2.3-migration.md             ← 0.2.3 线迁移总览（Node 地板抬升 + 包重组 47 处迁址对照 + 新缝族 10 条 + persistence 五类 event SHA + 作者面向 VD 卡 ID 索引）
+│   ├── v0.2.3-migration.md             ← 0.2.3 线迁移总览（Node 地板抬升 + 包重组 47 处迁址对照 + 新缝族 10 条 + persistence 五类 event SHA + 作者面向 VD 卡 ID 索引；§六点五 = 交接 0.3.0 线翻掉的两处结论）
+│   ├── v0.3.0-migration.md             ← 0.3.0 线迁移总览（执行宿主改名车 + Session 状态层上移车，17 节：exec-host 全族改名对照 / sessionData state 上移 / agents 创建面 / sessionPanelActivities / 槽 +5 / 持久化 7 SHA / ⚠ peer 上界须抬 <0.4.0-0）
 │   ├── computer-use-skill-changes.md    ← 官方 CUA skill 变化（0.2.2-rc.5→0.2.3-alpha.4）：guidance 文本 + 工具面 + a.4 五篇指南
 │   └── dsh-plugin-template/            ← 可直接复制的插件骨架（含 client 半包）
 │
@@ -185,7 +188,7 @@ dsh-docs-deliverables/
 
 ### 深度研究路径
 
-1. `dsh-023-notes.md` — **0.2.3 线四车总览**（逐版版本小计 + 守恒面横比 + 作者时间线）；逐版细节：`source-analysis/v0.2.3-alpha.4/`（**最新**：Session 数据层拆包车——dsh-session→dsh-session-store、`ctx.sessionData`、空 seed 不再写 end-seed、`ctx.emit` 聚合 AggregateError、slot +2/−1、包 428→444）← `v0.2.3-alpha.3/`（**客户端换代车**：React 19 + 三包转动态包/`<pkg>/client` + General Settings group 槽 + `INVALID_TOOL_ARGUMENTS`）← `v0.2.3-alpha.2/` ← `v0.2.3-alpha.1/`（0.2.3 线开线·跨线重组车：包结构 47 处重组 + engines.node 地板抬升 + seams 重写新 10 缝 + persistence 五类 event SHA 重算 + slot +1 `conversation.chat.aside`；闸门 blob 跨线保持）；`v0.2.3-alpha.2/`（**运行时统一车**：把 Node 地板落实到桌面 lock / Electron / Python SDK exe / CI 闸四个载体；packages 零行为但工具实质变更；node-24-22-3 指南落地）；0.2.2 线链：`v0.2.2-rc.5/`（搜索默认值换代，线尾，现 latest）← `v0.2.2-rc.4/`（CONTENT_REFUSED）← `v0.2.2-rc.3/`（deepseekChatImport）← `v0.2.2-rc.2/`（大重构车）← `v0.2.2-rc.1/`（纯 bump）← `v0.2.2-alpha.3/` ← `v0.2.2-alpha.2/`；0.2.1 线增量链：`v0.2.1-rc.5/`（契约精化车：reasoning body slot `rawText` 新增 + `text` 语义反转）← `v0.2.1-rc.4/` ← `v0.2.1-rc.3/` ← `v0.2.1-rc.2/` ← `v0.2.1-rc.1/` ← `v0.2.1-alpha.5/` ← `v0.2.1-alpha.4/`（闸门换代）← `v0.2.1-alpha.3/`（RBAC/CUA）← `v0.2.1-alpha.2/`（编排换代）← `v0.2.1-alpha.1/`（挂载制/mods 桥）← `v0.2.0-rc.2/` ← `v0.2.0-rc.1/` ← `v0.1.7-rc.2/` ← `v0.1.7-rc.1/`（契约换代 14 篇）← `v0.1.6-alpha.1/`（能力族 14 篇）
+1. `source-analysis/v0.3.0-alpha.1/` — **最新**：0.3.0 线开线·执行宿主改名车（`environment*`→`exec-host*` 全族、State Map 迁 `ctx.sessionData`、Agent 创建改 `ctx.agents`、`sessionActivities`→`sessionPanelActivities`、持久化 7 SHA、指南 +22）；作者面向总览 `plugin-framework/v0.3.0-migration.md`。`dsh-023-notes.md` — **0.2.3 线四车总览**（逐版版本小计 + 守恒面横比 + 作者时间线）；逐版细节：`source-analysis/v0.2.3-alpha.4/`（Session 数据层拆包车——dsh-session→dsh-session-store、`ctx.sessionData`、空 seed 不再写 end-seed、`ctx.emit` 聚合 AggregateError、slot +2/−1、包 428→444）← `v0.2.3-alpha.3/`（**客户端换代车**：React 19 + 三包转动态包/`<pkg>/client` + General Settings group 槽 + `INVALID_TOOL_ARGUMENTS`）← `v0.2.3-alpha.2/` ← `v0.2.3-alpha.1/`（0.2.3 线开线·跨线重组车：包结构 47 处重组 + engines.node 地板抬升 + seams 重写新 10 缝 + persistence 五类 event SHA 重算 + slot +1 `conversation.chat.aside`；闸门 blob 跨线保持）；`v0.2.3-alpha.2/`（**运行时统一车**：把 Node 地板落实到桌面 lock / Electron / Python SDK exe / CI 闸四个载体；packages 零行为但工具实质变更；node-24-22-3 指南落地）；0.2.2 线链：`v0.2.2-rc.5/`（搜索默认值换代，线尾，现 latest）← `v0.2.2-rc.4/`（CONTENT_REFUSED）← `v0.2.2-rc.3/`（deepseekChatImport）← `v0.2.2-rc.2/`（大重构车）← `v0.2.2-rc.1/`（纯 bump）← `v0.2.2-alpha.3/` ← `v0.2.2-alpha.2/`；0.2.1 线增量链：`v0.2.1-rc.5/`（契约精化车：reasoning body slot `rawText` 新增 + `text` 语义反转）← `v0.2.1-rc.4/` ← `v0.2.1-rc.3/` ← `v0.2.1-rc.2/` ← `v0.2.1-rc.1/` ← `v0.2.1-alpha.5/` ← `v0.2.1-alpha.4/`（闸门换代）← `v0.2.1-alpha.3/`（RBAC/CUA）← `v0.2.1-alpha.2/`（编排换代）← `v0.2.1-alpha.1/`（挂载制/mods 桥）← `v0.2.0-rc.2/` ← `v0.2.0-rc.1/` ← `v0.1.7-rc.2/` ← `v0.1.7-rc.1/`（契约换代 14 篇）← `v0.1.6-alpha.1/`（能力族 14 篇）
 2. `source-analysis/v0.1.5-rc.2/` — 模块详解（13 篇，含插件迁移指引）；`source-analysis/v0.1.0-rc.5/` — 首版模块详解（14 篇，架构基线）
 3. `official-repo/docs/subsystems/` — 子系统官方文档（201 文件，中英对 + i18n）
 4. `dsh-015-notes.md`（0.1.1→0.1.5）/ `dsh-023-notes.md`（0.2.2-rc.5→0.2.3-alpha.4）— 版本演进脉络
@@ -194,8 +197,8 @@ dsh-docs-deliverables/
 
 ## 版本说明
 
-- **官方文档镜像**: 基线 `dsh-v0.2.1-rc.3`（2026-10-23；rc.3↔rc.4 间 docs/ 整目录零 diff，镜像对 `dsh-v0.2.1-rc.4`（`504a01a957`，2026-10-26）仍逐字成立；rc.4↔rc.5 仅在 `docs/upgrade-guide/v0.2.1-rc.4/reasoning-body-props/` 新增一份三语 guide，镜像未同步拉取该新增；含 upgrade-guide / persistence-changes / defensive-patterns，生成 schema/目录 JSON 不收录；**已手动补入 `deliverables.md` Patch calls 段 + `tool-catalog.md` present 描述/inject 更新（源自 0.2.2-rc.1）**；**另已手动补入 0.2.2 线两篇新指南：`upgrade-guide/v0.2.2-rc.3/deepseek-refusal-code/`（三语，源自 rc.4）与 `upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/`（三语，源自 rc.5），镜像内 upgrade-guide 现 45 篇 guide.md**）
-- **源码解析**: 首版基于 v0.1.0-rc.5 快照；**最新全量分析为 v0.2.3-alpha.1 ~ alpha.4（0.2.3 线四车全覆盖；总览见 `dsh-023-notes.md`）**（alpha.1 = 跨线重组车（包 383→406、engines.node 地板抬升、55 篇指南整批进线）；alpha.2 = **运行时统一车**（四个分发载体钉到同一 Node 24.22.3）；alpha.3 = **客户端换代车**（React 19、三包转 `immediately` 动态包、`INVALID_TOOL_ARGUMENTS`）；alpha.4 = **Session 数据层拆包车**（`dsh-session` 纯库化 + `ctx.sessionData` + `ctx.emit` 聚合语义）；闸门 blob 11 tag 连续保持）；0.2.2 线各版（alpha.2/alpha.3/rc.1..rc.5）已全部登条目；另附 rc.7 / 0.1.1-rc.2 / 0.1.2-rc.1 / 0.1.3-alpha.2 / 0.1.5-alpha.1 / 0.1.5-rc.1 的 CHANGELOG；0.2.1 线各版四件套 + 插件迁移指引；deliverables 族专项分析见 v0.2.2-rc.1/README
+- **官方文档镜像**: 基线 `dsh-v0.2.1-rc.3`（2026-10-23；rc.3↔rc.4 间 docs/ 整目录零 diff，镜像对 `dsh-v0.2.1-rc.4`（`504a01a957`，2026-10-26）仍逐字成立；rc.4↔rc.5 仅在 `docs/upgrade-guide/v0.2.1-rc.4/reasoning-body-props/` 新增一份三语 guide，镜像未同步拉取该新增；含 upgrade-guide / persistence-changes / defensive-patterns，生成 schema/目录 JSON 不收录；**已手动补入 `deliverables.md` Patch calls 段 + `tool-catalog.md` present 描述/inject 更新（源自 0.2.2-rc.1）**；**另已手动补入 0.2.2 线两篇新指南：`upgrade-guide/v0.2.2-rc.3/deepseek-refusal-code/`（三语，源自 rc.4）与 `upgrade-guide/v0.2.2-rc.4/web-search-deepseek-model-default/`（三语，源自 rc.5），镜像内 upgrade-guide 现 45 篇 guide.md**）。⚠ **0.3.0-alpha.1 的 `tool-catalog.md` 变化（`dsh-tool-environment`→`dsh-tool-exec-host`、新增 `list_host`）未回填镜像**——基线 rc.3 的 `tool-catalog.md` **根本没有 `tool-environment` 这一行**（该工具包晚于 rc.3 才进目录），凭空插入等于伪造基线；实证与差异记录在 `plugin-framework/v0.3.0-migration.md` §二之补与 `source-analysis/v0.3.0-alpha.1/`，镜像待下一次基线刷新一并拉齐
+- **源码解析**: 首版基于 v0.1.0-rc.5 快照；**最新全量分析为 v0.3.0-alpha.1（0.3.0 线开线·执行宿主改名车；见 `source-analysis/v0.3.0-alpha.1/`，作者面向总览见 `plugin-framework/v0.3.0-migration.md`）**。0.2.3 线四车全覆盖（总览见 `dsh-023-notes.md`）：alpha.1 = 跨线重组车（包 383→406、engines.node 地板抬升、55 篇指南整批进线）；alpha.2 = **运行时统一车**（四个分发载体钉到同一 Node 24.22.3）；alpha.3 = **客户端换代车**（React 19、三包转 `immediately` 动态包、`INVALID_TOOL_ARGUMENTS`）；alpha.4 = **Session 数据层拆包车**（`dsh-session` 纯库化 + `ctx.sessionData` + `ctx.emit` 聚合语义）；闸门 blob 11 tag 连续保持。0.3.0-alpha.1 = **执行宿主改名车**（`environment*`→`exec-host*` 全族、State Map 迁 `ctx.sessionData`、Agent 创建改 `ctx.agents`、`sessionActivities`→`sessionPanelActivities`；闸门 blob 12 tag 连续，但 peer 上界 `<0.3.0-0` 已不覆盖本车）。0.2.2 线各版（alpha.2/alpha.3/rc.1..rc.5）已全部登条目；另附 rc.7 / 0.1.1-rc.2 / 0.1.2-rc.1 / 0.1.3-alpha.2 / 0.1.5-alpha.1 / 0.1.5-rc.1 的 CHANGELOG；0.2.1 线各版四件套 + 插件迁移指引；deliverables 族专项分析见 v0.2.2-rc.1/README
 - **社区讨论**: 基于 GitHub Discussions **6321 篇**帖子（#13–#6442）
 - **DSH 运行版本**: 0.1.1-rc.2（主机环境）
 
