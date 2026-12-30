@@ -81,6 +81,25 @@
 
 其余为宿主工程/实验能力（`forge-*`、`cua-*`、`windows-cua-identities`、`desktop-channel-convergence`、`headless-session-preset`、`voice-input-cloud-default`、`time-context-reminder`、`conversation-focus-kinds`、`session-panel-indicators`、`sdk-cordis-inspect`、`cordis-inspect-providers-host-runner`、`factory-content-roots`、`list-item-roots`、`bundle-row-package-selection`、`workspace-changes-timeout`、`sqlite-event-rows`、`client-packages-dynamic-plugins`、`apply-patch-default-on`、`forge-viewer-list-rows` 等），非插件契约面，镜像同步时批量归档。
 
+### 6. 🟡 槽内空占位不再是「真空」：`:empty` 判空从此静默失效（2026-12-16 补）
+
+本车改了 `ui-renderer` 的 **list 空分支**：alpha.1/alpha.2 是
+
+```js
+if (list.length === 0) return <>{opts?.fallback ?? null}</>
+```
+
+本车起改为 `return outlet(opts?.fallback, moduleName)`，并让工厂外壳落 `data-slot-factory`（`ANCHOR_STYLE = display:contents`）。
+
+**后果**：任何「空槽」在 DOM 里不再为空——槽根内恒有 `display:contents` 的 `span[data-slot]` / `span[data-slot-factory]` 子元素。因此
+
+- `span[class*="_panelTrailing"]:empty`、`:not(:has(*))` 之类**空判据在 alpha.3+ 永远不命中**（alpha.1/alpha.2 命中），且无任何报错；
+- 以 `:empty` 给空槽补「零宽」样式的插件（典型：侧栏行尾内容槽的居中补偿）会**整体空转**，居中差出 15.5px（31px 保留位的一半）而无人察觉。
+
+实测：`list.length === 0) return outlet(` 在 alpha.1/alpha.2 命中 0，alpha.3/alpha.4/0.3.0-alpha.1/rc.1/rc.2 均为 1。
+
+**处方**：不要用 `:empty` / `:not(:has(*))` 判空；在目标行/槽上**无条件**写清零规则（如 `min-width:0`），把「有没有 occupant」交给内容自己决定。落卡 `VD-022-023-31`（与 alpha.1 篇 §6 成对）。`data-slot*` 锚点属于渲染器实现细节，**不要**把修复建立在它们上面。
+
 ---
 
 ## 对插件作者的即时含义
@@ -91,6 +110,7 @@
 4. **应做（按错误码分类/重试的插件）**：error finish / `turn/end` 分类补 `INVALID_TOOL_ARGUMENTS`；自定义 `retryableCodes` 酌情加该码（VD-022-023-19）。
 5. **装载判据**：枚举式 `engines.dsh` 清单需追加 `0.2.3-alpha.3` 行（本车换 runtime 字符串，caret 免动）。
 6. **零动作者**：纯 host 半、无 client UI、不 shadow 内置行、不按 LLM 错误码分支的插件——本车契约面（闸门/locale/cordis-root/skill-seam/SESSION_FORMAT/engines.node）无破坏。
+7. **应查（给侧栏行/槽写样式的插件）**：`:empty` 判空在本车起不命中；alpha.1 起行内 trailing 槽的 `margin-left:auto` 与 31px 保留位会让 `justify-content` 失效。改无条件清零 + 按 `_panelEntryWide` 收口（详见 `VD-022-023-31`，数据层 alpha.1 篇 §6）。
 
 ---
 

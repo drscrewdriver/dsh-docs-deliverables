@@ -45,7 +45,7 @@
 | 族 | 代表指南 | 本车实测 |
 |---|---|---|
 | **Cordis 4.x 内部 API 换代** | `rc.2/cordis-root-and-intercept-metadata` | `ctx.root` → `ctx[Context.root]`、`Service.config`→`.metadata`、`resolveConfig`→`resolveIntercept` 等**七项**；`symbols.root` 命中 rc.5=0 → 本车=3 |
-| **包导出面清理** | `rc.1|rc.2/package-export-cleanup` | 七个包子路径删除（`/brand`×5、`/presentation`、`/search`）；`rankByName` 移除 |
+| **包导出面清理** | `rc.1\|rc.2/package-export-cleanup` | 七个包子路径删除（`/brand`×5、`/presentation`、`/search`）；`rankByName` 移除 |
 | **客户端 UI + CSS 换代** | `rc.2/client-module-metadata`、`rc.3/settings-section-plugins-page` | 类名 `_<local>_<hash>`→`<hash>_<local>`、`data-plugin-css`→`data-plugin`+`data-path`；`settings.plugins.tab` 与两包删除；jobs/subagent/forge 迁 session panel |
 | **工具面换代** | `rc.3/working-directory-tool-removed`、`rc.5/list-agents-capacity` | `working_directory` 工具与包删除、`create_worktree`→`enter_worktree`、新增 `exit_worktree`、`list_agents` 返回 `{capacity,agents}`、office 三 skill→一 |
 | **错误模型体系化** | `rc.1/web-fetch-transport-error-codes` 等 | `SkillError`+`SKILL_INVALID_DEFINITION` 命中 rc.5=7→本车=64；工具与 web 错误码分类化 |
@@ -113,6 +113,23 @@
 
 **locale**：本轮未发现 locale 键改名/删除（14 键探针串未复跑，见未核实项）。
 
+### 6. 🟡 侧栏面板行：每行多一个无条件 trailing 槽（布局副作用，2026-12-16 补）
+
+本车把 `sidebar.panel.trailing` 槽落进**每一个**面板行（`SidebarRoot` 的 `PanelRow`）：title 之后无条件渲染 `span._panelTrailing`（无 occupant 也渲染），行按钮同时获得 `aria-describedby`。这不是「多一个可选槽」，而是**行内 flex 布局的实质变化**：
+
+| 面 | 宿主行为（0.2.3-alpha.1 起） |
+|---|---|
+| 行内新节点 | `button._panelRow` 内恒有 `span._panelTrailing`（glyph + title 之后） |
+| 自由空间分配 | `.panelTrailing{flex:none;display:inline-flex;align-items:center;margin-left:auto}` —— auto margin **先于** `justify-content` 吃掉全部剩余空间 |
+| 空槽保留位 | `@media (hover:hover)` 下 `.panelEntryWide .panelTrailing{justify-content:flex-end;min-width:31px}`（设备能力查询，桌面常驻，不是 hover 态） |
+| 宽栏行右内边距 | 同一媒体查询把 `.panelEntryWide .panelRow{padding-right:7px}`（0.2.2 静态值 **38px**）→ `end` 对齐时内容落在 28px 绝对定位 unpin 控件下方 |
+| hover/focus 换让 | 有 unpin 的 entry 在 hover/focus 时把 trailing `opacity:0`，unpin 在行尾现身 |
+| 36px rail | `.collapsed .panelTrailing{position:absolute;right:5px;top:5px}` 变图标右上角角标；rail 行**没有** `_panelEntryWide` 类 |
+
+**后果**：给 `button._panelRow` 写 `justify-content`（或行内间距、或 `:empty` 行样式）的 client 插件，**居中/右对齐只对没有该 span 的「更多」行生效**；其余行被 auto margin 顶回左端，且 `end` 档的新内边距会让标签被 hover 现身的 unpin 压住。**tsc 不报错、控制台不报错**。落卡 `VD-022-023-31`（技能侧），先例仓 `dsh-sidebar-fold` 0.1.34。
+
+**处方**：trailing 线上无条件清 `margin-left:0` + `min-width:0`（**不要**用 `:empty` 判空，理由见 alpha.3 篇 §6）；规则按 `_panelEntryWide` 收口（rail 不吃）；`end` 档把宽栏行 `padding-right` 钉回 38px。判断线：`document.querySelector('button[class*="_panelRow"] [class*="_panelTrailing"]')` 结构优先，`window.__DSH_BOOT__.release.version`（≥0.2.1-alpha.4）≥ `0.2.3-alpha.1` 兜底。
+
 ---
 
 ## 行为对照（默认组合、无已存选择）
@@ -126,6 +143,7 @@
 | 插件装载判据 | 闸门 blob `2e4ca5736a77` | **同一 blob——判据不变** |
 | 设置页自带 tab | `settings.plugins.tab` + 两个设置页包 | **槽与包全删**，tab 静默消失；迁 `settings.section` 或 Plugins 页槽 |
 | 客户端 CSS 类名/样式属性 | `_<local>_<hash>`、`style[data-plugin-css]` | **`<hash>_<local>`、`style[data-plugin][data-path]`**（选择器全需改） |
+| 侧栏面板行内容槽 | `button._panelRow` 只有 glyph + title 两个 flex 子项 | **每行多一个无条件 `span._panelTrailing`（`margin-left:auto`；wide 设备 `min-width:31px`；hover 块把 `_panelEntryWide .panelRow` 右内边距 38px→7px）** |
 | Cordis 内部 API | `ctx.root`、`Service.config`、`resolveConfig` | **`ctx[Context.root]`、`Service.metadata`、`resolveIntercept`**（七项换代） |
 | 模型工具面 | 有 `working_directory`、`create_worktree`、`cordis_inspect_list` | **均删除/合并**；新增 `exit_worktree`；`list_agents` 返 `{capacity,agents}` |
 
@@ -144,6 +162,7 @@
 9. **⚠ 客户端 CSS 选择器全需改**：类名从 `_<local>_<hash>` 变 `<hash>_<local>`，样式元素属性从 `data-plugin-css` 变 `data-plugin`+`data-path`。以类名或 `style[data-plugin-css]` 为锚的 e2e / 用户脚本 / 样式覆盖**全部假阴性**。样式归属也从"模块 factory 自己插"改为"renderer 统一装"（`meta.stylesheets`）（详见 `VD-022-023-10`）。
 10. **⚠ 设置页自带 tab 会静默消失**：`settings.plugins.tab` 槽与两个设置页包删除，迁移见 §5（详见 `VD-022-023-10`）。
 11. **⚠ 模型工具名有增删并**：`working_directory` 与 `create_worktree` 删除、`cordis_inspect` 合并、新增 `exit_worktree`、`list_agents` 返回形状变——prompt / skill / 评测集里提到这些工具的都要改（详见 `VD-022-023-11`）。
+12. **⚠ 侧栏行内多了一个 trailing 槽：给行写 `justify-content` 只对「更多」行生效**：alpha.1 起 `PanelRow` 内无条件渲染 `span._panelTrailing`，其 `margin-left:auto` 先吃掉全部自由空间；'end' 档还会撞上被压窄到 7px 的行右内边距。**按 `_panelEntryWide` 收口、清 auto margin 与 31px 保留位、把 `end` 档 `padding-right` 钉回 38px**（详见 `VD-022-023-31`）。
 
 ---
 

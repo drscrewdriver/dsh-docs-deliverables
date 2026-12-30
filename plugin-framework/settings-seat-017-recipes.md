@@ -62,7 +62,7 @@ ctx.slots.inject('settings.section', () => ctx.slots.register({
 适用：设置面复杂（分组/选择器/规则编辑器），需要整页空间。
 要点：
 
-- **图标坑**：0.1.7 壳对外部 section 一律渲染通用齿轮（`index.tsx:433` 注释）；better-sidebar 用 CSS 标记自己的导航行绕过，disposer 负责 HMR/禁用时清理。单节可直接接受齿轮。
+- **图标坑**：0.1.7 壳对外部 section 一律渲染通用齿轮（`index.tsx:433` 注释）；better-sidebar 用 CSS 标记自己的导航行绕过，disposer 负责 HMR/禁用时清理。单节可直接接受齿轮。**详细修复三件套与约束表** → [`skills/dsh-plugin-dev/references/settings-nav-icon-override.md`](../../dsh-docs-deliverables-skill/skills/dsh-plugin-dev/references/settings-nav-icon-override.md)。
 - **写路径**：better-sidebar 没走 `configForms` 而走自建 fenced RPC（host 半在进程内调 settings seam，理由即 §0 第 2 条：RPC 域不服务第三方 namespace 的**跨端写**）。两种都行，但 fenced 路线要求宿主半自建 RPC 域，成本高——自有插件默认 `configForms`，仅当写路径确需绕过 RPC 时才抄 better-sidebar。
 - 0.1.7 自动「插件设置」表单页只投影 entry 的 **volatile Config 字段**，且同样受 RPC 域限制——第三方插件的 Config 不标 `.volatile()` 时该页拿不到内容，这不是 bug，是设计。
 

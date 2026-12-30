@@ -301,5 +301,61 @@ note 的 Consequences 段明确：**漏掉语言文件或漏声明导出，会�
 
 ---
 
+## 10. 泛语言适配（2026-12-08 增补）：字典齐全 ≠ 界面会翻译
+
+> 独立一因。§0~§9 保证的是「语料齐、注册齐、清单齐、门禁齐」；本节讲的是**运行时选语料**
+> 那一段——它不参与任何静态检查，出错时的症状恰恰是「字典完好无损，界面全英」。
+> 实案：`mine-dsh-plugins/wpm-levels`（dsh-windows-parallel-mcp 设置卡）连修三轮才对。
+
+### 10.1 故障链（一句话）
+
+宿主在 `LocaleRuntime.bootstrap` 里才把语言写进 `<html lang>`，而客户端插件模块在
+**bootstrap 之前**就求值完 → 模块顶层 `document.documentElement.lang` 读到空串 →
+判定函数回 `en` 并把结果缓存 → 之后无论怎么切语言、怎么重启宿主，卡片都是英文。
+
+### 10.2 宿主侧实测锚点（Electron 宿主 app.asar，2026-12-08）
+
+```
+if (document.documentElement.lang !== language) document.documentElement.lang = language
+// 另一处（宿主自己的读取方）：
+(document.documentElement.lang || `en`).split(`-`)[0]?.toLowerCase() ?? `en`
+```
+
+- **条件写入**：值没变就不写 → 读的那一刻很可能还是 `''`。
+- **宿主自己也是「DOM lang → 取主语言 → en」**：插件照抄这条判据是对的，
+  **但「读」必须发生在渲染时**，因为宿主写的那一刻在插件模块求值之后。
+
+### 10.3 五条判据
+
+| # | 判据 | 翻车形态 | 处方 |
+|---|---|---|---|
+| 1 | 语言是**渲染时事实**，不是模块加载时快照 | 顶层算一次 → 锁死 `en`，切语言无效、重启无效 | 每次渲染重跑判定（或只在 render 前刷新一个可变量） |
+| 2 | 候选链分层，**空值跳过不终止** | 只读 `documentElement.lang` → 恒 `''` → 直接 `en` | `documentElement.lang` → `navigator.languages`（逐个）→ `navigator.language` → `en`；空 tag `continue` |
+| 3 | **按语言前缀归并**，不按区域精确匹配 | `zh-CN`/`zh-Hant`/`pt-BR` 匹配不到白名单 | `low.indexOf(lang) === 0`；白名单装语言，不装区域 |
+| 4 | `navigator.language` 只作兜底 | 中文 GUI + en-US 系统 → 永远英文 | 排在 `<html lang>` 之后；只用来兜「没有其它证据」 |
+| 5 | 缺 key **回落到宿主英文**，不渲染空白 | 表里没 key → 空控件，用户以为卡片坏了 | 自产文案走自己的表，字段说明回落 schema 英文原文 |
+
+### 10.4 回归断言（必须破坏自证）
+
+`document.documentElement.lang` 在 jsdom/无头里默认是空的 → **旧实现与修复实现的普通用例表现一致**，
+这就是该缺陷能躲过多轮测试的原因。需要的用例形态：
+
+```js
+// 模块求值完成后，把 <html lang> 从 '' 改成 'zh-CN'，再渲染一次 → 必须变中文
+revertedFix → 必红；恢复修复 → 必绿
+```
+
+静态侧再加一条：`lang()` 的**唯一调用点不得在模块顶层**（grep 断言 + 反向破坏自证）。
+
+### 10.5 与本篇其它节的分工
+
+- §2~§3（字典 / 注册 / `label: () => t()`）= **语料与刷新**；
+- §10 = **选哪份语料**；
+- §9（`SHIPPED_LOCALE_IDS` 8 语 / `LOCALE_IDS` 2 语）= **宿主能消费几语**。
+
+三者互不覆盖，任一缺失都会表现为「翻译不对」，但修法完全不同——先按症状分案，别直接补字典。
+
+---
+
 *文档生成时间：2026-09-15（§8 于 2026-09-25 按 `dsh-v0.1.7-rc.1` 增补；§9 于 2026-11-27 按 `dsh-v0.2.3-alpha.2` 增补）*
 *数据源：`@deepseek-ai/dsh-client-locale@0.1.2-rc.1` 类型声明（`LocaleRuntime` / `locale-settings`）、`@huanlin/dsh-plugin-better-locale@0.4.3` README、本仓库 `mine-dsh-plugins/*` 源码、`deepseek-harness@0.2.3-alpha.2`（`4b399c39a6d1`）源码实测*

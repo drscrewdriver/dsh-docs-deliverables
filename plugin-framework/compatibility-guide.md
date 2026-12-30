@@ -1485,7 +1485,7 @@ alpha.1/alpha.2 同日双车（`d98f5d685192` / `4b399c39a6d1`，PR #8945/#8961�
 | **Cordis 派发语义** | =a.4 | `ctx.emit()` 跑完所有监听器并把同步异常聚成 `AggregateError`（`errors` 按监听器顺序）；promise rejection 只记日志；当轮被移除的监听器不再执行（`emit/parallel/serial/bail/waterfall/events.dispatch` 一致） | `catch` 改按 `AggregateError.errors`；依赖「首错中断 → 后续不跑」的副作用要重审（现在一定会跑）；勾子/waterfall 移除监听器变确定性行为 |
 | **槽 +2/−1 与 chat 渲染器** | =a.4 | 删 `conversation.session.panel.indicator`；新增 `conversation.chat.user-actions`、keyed `conversation.session.panel.activity.icon`；`conversation.chat.node` 渲染器改由槽 props 取 `usePresentation`，`PresentationInjected` 删 | 面板指示改 `ctx.sessionActivities.registerSource`；`ChatNodeHookContext.usePresentation`、`ChatPresentationPolicy.programCallsOpen` 变必填（tsc 断）；向被删槽注入 = 静默无渲染 |
 | **工具父级令牌** | =a.4 | `ToolExecutionInput.parent`/`ToolExecution.parent` 由 token 变 `ToolCallParent = { token, environment }` | 构造处补 `environment`；结构相等比较要改 |
-| **Remote 命名空间 + 外部依赖** | =a.4 | `session.modelCatalog`→`models.catalog`、`session.initializeDefaultModel`→`models.initializeDefaultModel`；`session/*WorkspacePath*`→`desktopFiles/canOpen|open|applications`；`nativeOpen` 配置 `session-controller` 行 → `workspace-files` 行；`workspaceDesktop()`→`hostDesktop()`；messageFeedback 先解析活会话，`feedback/committed` 删除；pi-ai `1.3.0`→`1.8.0`（目录 −310/+362，请求默认 7 条，413 → `CONTEXT_WINDOW_EXCEEDED`）；环境协议 `3`→`{major:1,minor:0}`，daemon `daemon-1.js`，旧 daemon 报 `ENVIRONMENT_DAEMON_UPGRADE_REQUIRED`；PTC 状态丢失走 `ptc-runtime/state-lost` | RPC/缝名不存在或配置加载失败（`nativeOpen` 留旧行）；自定义 PTC provider 调 `reportStateLoss(owner)` |
+| **Remote 命名空间 + 外部依赖** | =a.4 | `session.modelCatalog`→`models.catalog`、`session.initializeDefaultModel`→`models.initializeDefaultModel`；`session/*WorkspacePath*`→`desktopFiles/canOpen\|open\|applications`；`nativeOpen` 配置 `session-controller` 行 → `workspace-files` 行；`workspaceDesktop()`→`hostDesktop()`；messageFeedback 先解析活会话，`feedback/committed` 删除；pi-ai `1.3.0`→`1.8.0`（目录 −310/+362，请求默认 7 条，413 → `CONTEXT_WINDOW_EXCEEDED`）；环境协议 `3`→`{major:1,minor:0}`，daemon `daemon-1.js`，旧 daemon 报 `ENVIRONMENT_DAEMON_UPGRADE_REQUIRED`；PTC 状态丢失走 `ptc-runtime/state-lost` | RPC/缝名不存在或配置加载失败（`nativeOpen` 留旧行）；自定义 PTC provider 调 `reportStateLoss(owner)` |
 | **seams 缝名 +10/−1 / 包 428→444（+16/−0）** | =a.4 | 新缝 `ctx.sessionData`、`ctx.sessionAutoResume`、`ctx.toolEnvironments`、`ctx.environmentOption`、`ctx.remoteConfig`、`ctx.sidechat`、`ctx.imConnector`、`ctx.imConnectorController`、`ctx.modelController`、`ctx.desktopFiles`；移除 `ctx.sessionFileReferences`；新增 16 包（session-data/-store、session-data-persisted、ui-react、remote-config、experimental im/environment/session-auto-resume/tool-environment、fs-env、util/{bwrap,file-operations} 等） | 全加性（除 `sessionFileReferences`）；走公开 `ctx.*` 缝零动作；用 `ctx.sessionFileReferences` 的改 `session.readonlyView()`/desktopFiles 面 |
 
 **`engines.node` 未变（本车明确）**：根 `package.json` 仍 `^24.22.3 || >=26.13.1`——§27 的部署面结论原样适用，无需再抬 Node。**枚举式 `engines.dsh` 清单**：本车闸门 blob 与 alpha.3 逐字节相同，只需补 runtime 字符串 `0.2.3-alpha.3`、`0.2.3-alpha.4` 两行（判定逻辑零动作）。
@@ -1537,3 +1537,207 @@ alpha.1/alpha.2 同日双车（`d98f5d685192` / `4b399c39a6d1`，PR #8945/#8961�
 **npm 通道（2026-12-13 复核）**：`latest` = **0.2.2-rc.5**（稳定通道未换线）、`next` = **0.3.0-rc.1**、`alpha` = **0.3.0-alpha.1**——rc 车只推 `next`，**别把 next 当 latest**。
 
 **指南目录名 ≠ 落地版本（第五例）**：本车唯一新增指南 `client-ui-rewind-removed` 挂 **`docs/upgrade-guide/v0.3.0-alpha.1/`**，而删包**落地在 rc.1**（正文自称 "In 0.3.0-alpha.1 … shipped … The next release removes …"）。照目录名读会在 alpha.1 上把还在的包判成已删——**判删包一律 `git ls-tree -d` 看真文件**。前四例：`useAnchoredPosition` 挂 `v0.2.2-alpha.2/` 删于 rc.2；Node 地板挂 `v0.2.3-alpha.1/node-24-22-3/` 落地 alpha.2；0.2.3-alpha.3 的 24 篇落地 alpha.4；0.2.3-alpha.4 的 22 篇落地 0.3.0-alpha.1。逐版数据层 → [../source-analysis/v0.3.0-rc.1/README.md](../source-analysis/v0.3.0-rc.1/README.md)、[v0.3.0-migration.md](v0.3.0-migration.md) §十八。
+
+## 三十二、0.3.0-rc.2 接缝速查（2026-12-17）
+
+> 来源：`dsh-v0.3.0-rc.1 → dsh-v0.3.0-rc.2`（`3c8592f541`，PR #10504）。浅克隆里两 tag 只隔 **1 个 squash commit**，但 tag 间 diff 是 **4112 files / +19767 / −56664**（其中 **1885 个是 `.agents/notes` 内部笔记**，其余多为 docs 去行号与包迁址）。**闸门 blob `2e4ca5736a77` 第 14 个连续同 blob tag**、`SESSION_FORMAT_VERSION` 仍 **4**、根 `engines.node` 仍 **`^24.22.3 || >=26.13.1`**、`tool-catalog`/`primitives`/`llm/error.ts`/`vendor/cordis/src/context.ts`/`settings` 包/`skill` 包**全零 diff**；`persistence-catalog` 与 `config-catalog` blob 变了但**事实零变化**（只把 `Sources:`/`source` 的 `file:line` 收成 `file`）。本车主题 = **把 Computer use 从可选实验 bundle 收成内置插件设置**。
+
+| 接缝 | 落地 | 内容 | 处置 |
+|---|---|---|---|
+| **`@deepseek-ai/dsh-cua-bundle` 整包退役** | =0.3.0-rc.2 | `packages/experimental/cua-bundle` 删（含 `cua.patch.yml`）；Computer use 改由内置 `ui-cua` 行提供：`@deepseek-ai/dsh-cua` Config +**`enabled: Volatile<boolean>`（默认 `false`）**（`packages/computer-use/cua/src/index.ts:602`/`:615`），apply 里 `ctx.reflect.provide('cuaEnabled', …)` + `onChange('enabled')`（`:631`/`:632`）；用户入口 = **Plugins → Built-in plugin settings → Computer use**；退役 patch 替代 = **`@deepseek-ai/dsh-web-app/cua.patch.yml`**（`packages/bundle/web-app/cua.patch.yml`） | 源码删该包 import/抄写；profile 由宿主 `packages/boot/app-boot/src/migrate-cua.ts` **自动迁移**：选中过 → 插 web 的 cua.patch 行 + `config.enabled: true` + 移除 `bundles`/`dependencies` 的退役包；**仅 dependencies 残留 → 只删依赖、不打开**。自建组合要自己挂 `ui-cua` 行并给 `enabled: true`（或直接挂 `dsh-computer-use` + provider；`cua-mcp` profile 自带 provider 不受影响）。发布说明写清「升级后到内置设置里打开关」，**授权保留** |
+| **CUA 包群迁址（路径级）** | =0.3.0-rc.2 | 7 个 `package.json` 重命名：`experimental/{app-cast,cua,cua-animations,cua-macos,cua-mcp,cua-windows}` → **`computer-use/`** 同名、`experimental/frame-forwarding` → **`shared-texture/frame-forwarding`**；`experimental/` 子目录 89→**81**；包数净 **−1**。**包名全部不变** | 只断**路径级**引用：`file:`/`link:`/`import '…/src/…'`/tsconfig paths/vitest alias/CI 的 `grep packages/experimental`；走包名的导入**零动作**。CI 的目录断言改成「包名存在性」 |
+| **槽 +1：`plugins.item.control`** | =0.3.0-rc.2 | keyed/root（`slot-contract.ts:168`），语义「内置项**卡片与详情页头共用**的一个可选控件」，按项注册 id 派发 key；已占 key `ui-cua`（`cua ComputerUseControl`）；`replaceRisk: shadows-shipped-ui`。同车 occupant 变化：`plugins.item`（`:166`）+`cua ComputerUseSettings id 'ui-cua'`；`plugins.bundle.activation`（`:156`）与 `plugins.bundle.config`（`:174`）各清掉 `cua … key '@deepseek-ai/dsh-cua-bundle'`（keyDomain 里的 key 同步去掉） | 全加性；**keyed 槽**（要 `key` 不是 `id`），owner 不 dispatch 即静默不渲染；在 bundle 槽上钉 `dsh-cua-bundle` key 的旧卡**本车起永不 dispatch**；`plugins.item` 仍是 `list`，顺序仍由 `order` |
+| **官方 bundle 分档表** | =0.3.0-rc.2 | `EXTENSION_BUNDLES` −`cua-bundle` +`experimental-auto-review`（从 MORE 升档）；`MORE_BUNDLES` −auto-review；`EXPERIMENTAL_BUNDLES` −`cua-bundle` −`cua-mcp`；`HIDDEN_BUNDLES` 成员未变（仅顺序） | 宿主内部清单，**不是公开契约**：别断言内容；面向用户/文档把 CUA 描述成「内置插件设置」而不是「实验 bundle」 |
+| **插件详情页 DOM 锚再漂** | =0.3.0-rc.2 | `PluginManagerPage.tsx` 的 `data-plugin-config` → **711 / 761 / 897 / 903**（rc.1 708/758/894/900，alpha.4 前 696/745/863/869）；CSS **零 diff**，`.detailSections` 仍 `display:flex; flex-direction:column`（`PluginManagerPage.module.css:1604`，旧文 `:1528` 过期） | `order` 压卡片手法**仍成立**；选择器按属性锚（`section[data-plugin-config]` / `div.detailSections[data-plugin-config]`），**行号别写进断言** |
+| **vendor/im（Lark 适配器）源码变更** | =0.3.0-rc.2 | 9 个文件 / +358 / −30，全部在 `vendor/im/adapter-lark`（`card.ts`/`card-markdown.ts`/`post.ts` 改写 + `shared.ts` 增 ~89 行强调符/标点边界判定，goldens 与 spec 同步更新）；**`vendor/cordis` 仍 `4.2.0`、`vendor/cordis/src` 零 diff** | 只影响飞书卡片/post 的 markdown 渲染（强调符 `**`/`~~` 紧邻 CJK 标点的边界）；插件侧零动作，IM 集成方若自带分叉实现需跟 |
+| **⚠ 枚举上界 / 通道** | 沿用 | `<0.3.0-0` 对 0.3.0 线（含 rc.2）**依然拒载**；闸门 blob 没变，变的是判定输入的版本号 | 写 **`<0.4.0-0`**；枚举式清单补 `0.3.0-rc.2` 一行（`next` 通道） |
+
+**npm 通道（2026-12-17 实测）**：`latest` = **0.3.0-rc.2**、`next` = **0.3.0-rc.2**、`alpha` = **0.3.0-alpha.1**——**稳定通道本车起换到 0.3.0 预发布线**（此前「latest=0.2.2-rc.5、稳定通道没换线」的结论作废）；`latest` 与 `next` 同指本版，枚举清单补一行即可。
+
+**指南目录名 ≠ 落地版本（第六例）**：本车新增两篇，`cua-bundle-retired` 挂 **`docs/upgrade-guide/v0.3.0-rc.1/`** 而行为**落地在 rc.2**；另一篇 `cua-native-cleanup` 挂 `v0.3.0-rc.2/`（源码构建者 `make clean` 报 `unknown entries remain` 的清理步骤——只删 `packages/experimental/` 下已无 `package.json` 目录里的 `native/.build/`、`native/bin/`、`cua-helper.json`，空 `native/` 也要 `rmdir`，**别碰 `packages/computer-use/`**）。前五例：`useAnchoredPosition` 挂 `v0.2.2-alpha.2/` 删于 rc.2；Node 地板挂 `v0.2.3-alpha.1/node-24-22-3/` 落地 alpha.2；0.2.3-alpha.3 的 24 篇落地 alpha.4；0.2.3-alpha.4 的 22 篇落地 0.3.0-alpha.1；`client-ui-rewind-removed` 挂 `v0.3.0-alpha.1/` 删于 rc.1。逐版数据层 → [../source-analysis/v0.3.0-rc.2/README.md](../source-analysis/v0.3.0-rc.2/README.md)、[v0.3.0-migration.md](v0.3.0-migration.md) §十九。
+
+## 三十三、0.3.0-rc.3 接缝速查（2026-12-17）
+
+> 来源：`dsh-v0.3.0-rc.2 → dsh-v0.3.0-rc.3`（`181d6850ad`，PR #10635，2026-12-16 14:24:43 +08）。车次体量（commits / files / +− 行）与「约 250 个文件只改 `version` 行」的判断不在此复述——主位 见 `v0.3.0-migration.md` §二十 20.1。**闸门 blob `2e4ca5736a77` 第 15 个连续同 blob tag**、`SESSION_FORMAT_VERSION` 仍 **4**、根 `engines.node` **值不变**、`tool-catalog`/`primitives`/`llm/error.ts`/`vendor/cordis/src/context.ts`/`settings` 包/`skill` 包/`persistence-catalog` **全零 diff**；`data-plugin-config` 行号**未漂**（仍 711/761/897/903）。本车主题 = **Computer Use 收口**：预览叠加层外置 + 阻塞审批加宿主级期限 + 两个默认值翻转 + Chat 收紧工具面。
+
+> **本节只做「接缝 → 一句判据 → 卡片」的速查。** 适配动作、代码位置与完整因果一律在主位 `dsh-plugin-peer-adapt/references/version-delta-ledger.md` 的 VD 卡里（行号不在此复述——行号是消耗品）。
+
+| 接缝 | 判据（一句就够） | VD id |
+|---|---|---|
+| **新缝 `ctx.appCastOverlays`**（缝 **139 → 140**） | 每 key 单 owner、注册序即订阅序、disposer 只撤自己；`ctx.inject(['appCastOverlays'], …)`；**Host source 与 Client 槽必须成对**，只做一半永久无内容且不报错 | `VD-030-030-15` |
+| **新 keyed 槽 `app-cast.overlay`**（槽 **151 → 152**） | `kind: 'keyed'` / `scope: 'root'` / `declaredBy` = `shell.overlay` children、`replaceRisk: 'shadows-shipped-ui'`；注册已占 key `cua-pointer` 会**替换**官方指针，不是叠加 | `VD-030-030-15` |
+| **阻塞提问/审批的宿主级期限** | `AskUserQuestionRequest` 变互斥联合：`wait` 与 `timeout` **不能同时给**（类型错）；到期 `ASK_TIMED_OUT`、**Turn 保持活跃**、**不写权限决定** | `VD-030-030-16` |
+| **新 Remote `watchTimeout` / `holdTimeout`** | 观察**不暂停**计时器，只有 `hold` 才永久解除；**别在本地算到期并自行拒绝**（挂起标签页必错） | `VD-030-030-16` |
+| **Client 快照两个新字段** | `autoReject` 与可编辑的 `countdown` **语义不同，不能合并显示** | `VD-030-030-16` |
+| **CUA `approvalTimeoutMs`** | 默认 **30000**、`false` = 无限期；**只在挂 `ui-cua` 的 profile 生效**（`cuaInputPreference` 不存在就完全不启用） | `VD-030-030-16` |
+| **⚠ 两个默认值翻转** | **`ui-cua.enabled`** `false → true`、CUA **`offerSkill`** `false → true`——**编译期完全无感**，只在「用户升级后行为变了」这一刻暴露 | `VD-030-030-17` |
+| **内置 `chat` preset 收紧** | 工具面只留 `web_search`/`web_fetch`，其余名返回 **`UNKNOWN_TOOL`**；Chat 不再发 CWD 行 | `VD-030-030-18` |
+| **两个新配置面（收紧开关）** | `tool-registry-native.allow`（省略 = 全给、`[]` = 全不给）/ `working-directory-context.required`（`false` 只抑制**显示**，校验仍由宿主做） | `VD-030-030-18` |
+| **⚠ 枚举上界 / 通道** | `<0.3.0-0` 对 rc.3 **依然拒载** → 写 **`<0.4.0-0`**；枚举式清单补 `0.3.0-rc.3` 一行 | `VD-030-030-19` |
+| **明确零动作面** | 装载判据 / `SESSION_FORMAT_VERSION`(4) / `engines.node` 值 / 工具目录 / primitives 导出面 / 错误码集合 / 设置核心 / `ctx.root` / `data-plugin-config` 行号 / 包结构 452 → 452 | `VD-030-030-19` |
+
+**npm 通道**：取值不在本节复述——主位 见 `v0.3.0-migration.md` §二十 20.1（带实测时间戳；单行在 §当前通道）。
+
+**指南目录名 ≠ 落地版本（第七例）**：本车三篇新指南全挂 `docs/upgrade-guide/v0.3.0-rc.2/`、全落地在 rc.3（`chat-tools` / `computer-use-skill` / `cua-default-enabled`）——主位 见 `v0.3.0-migration.md` §20.5。
+
+---
+
+## 三十四、0.3.0-rc.4 接缝速查（2026-12-18）
+
+> 来源：`dsh-v0.3.0-rc.3 → dsh-v0.3.0-rc.4`（`22a53e17f6`，PR #10727，2026-12-17 18:45:39 +08）。车次体量（462 files / +526 / −488，其中 **450 个只是 `package.json` 的 `version` 行**）与逐面实测不在此复述——主位 见 `v0.3.0-migration.md` §二十一 21.1。**闸门 blob `2e4ca5736a77` 第 16 个连续同 blob tag**、`SESSION_FORMAT_VERSION` 仍 **4**、根 `engines.node` **值不变**、能力缝仍 **140**、槽仍 **152**、`docs/upgrade-guide` 仍 **283**（+0）、包结构 **452 → 452**、`docs/{tool,persistence,config}-catalog.md` 与 `primitives` / `error.ts` / `settings` / `skill` / `vendor/cordis/src/` **全零 diff**。
+
+> **本节只做「接缝 → 一句判据 → 卡片」的速查。** 适配动作、代码位置与完整因果一律在主位 `dsh-plugin-peer-adapt/references/version-delta-ledger.md` 的 VD 卡里（行号不在此复述——行号是消耗品）。
+
+| 接缝 | 判据（一句就够） | VD id |
+|---|---|---|
+| **`bash` 的 `description`：模型必填、执行期可省** | 模型 schema 的 `required` 仍是 `['description', 'command']`、描述文本不变；**执行/回放**接受省略（`BashToolArgs.description?`，rc.4 `:73`）；**传入了**就必须是非空白字符串（空白串由 `validateCommandArgs` 拒、`null`/数字由 schema 类型拒）；`presentCall` 省略时前景卡**无 `description` 键**、后台卡**无 `content` 键** | `VD-030-030-22` |
+| **终端卡模型：省略 `description` 的 bash 识别** | 省略不再一律当持久 shell：仅当 `name === 'bash'` 且**结果块** `meta.cwd` 是绝对路径才当一次性命令（显示 cwd / 输出 / 退出码），否则 `persistent: true` 通用行；`description: null` / 空白 → 返回 `null` 退回通用行 | `VD-030-030-23` |
+| **明确零动作面** | 装载判据（第 **16** 个连续同 blob）/ `SESSION_FORMAT_VERSION`(4) / `engines.node` 值 `^24.22.3 \|\| >=26.13.1` / 缝 140 / 槽 152 / 持久化 / 设置核心 / `ctx.root` / primitives / 错误码 / 工具目录 / 详情页行号（711/761/897/903）/ 指南 283→283 / 包结构 452→452 | `VD-030-030-24` |
+| **⚠ 枚举上界 / 通道** | `<0.3.0-0` 对 rc.4 **依然拒载** → 写 **`<0.4.0-0`**；枚举式清单补 `0.3.0-rc.4` 一行；**本车起 `latest` 与 `next` 分开**（`latest`=0.3.0-rc.3、`next`=0.3.0-rc.4、`alpha`=0.3.0-alpha.1，2026-12-18 实测） | `VD-030-030-24` |
+
+**指南目录名 ≠ 落地版本**：本车 `docs/upgrade-guide/` **零 diff**（283 → 283），没有新指南、也没有新例子——第七例（rc.3 三连）仍是最近一例，见 §三十三。
+
+---
+
+## 三十五、0.3.0-rc.5 接缝速查（2026-12-24）
+
+> 来源：`dsh-v0.3.0-rc.4 → dsh-v0.3.0-rc.5`（`42235f1263a2e7bd2e07617d27f498dcbb77a261`，PR #11026，2026-12-23 14:40:44 +08）。车次体量（472 files / +749 / −530，其中 **450 个只是 `package.json` 的 `version` 行**）与逐面实测不在此复述——主位 见 `v0.3.0-migration.md` §二十二 22.1。**闸门 blob `2e4ca5736a77` 第 17 个连续同 blob tag**、`SESSION_FORMAT_VERSION` 仍 **4**、根 `engines.node` **值不变**、能力缝仍 **140**、槽仍 **152**、`docs/upgrade-guide` 仍 **283**（+0）、包结构 **452 → 452**、`docs/{tool,persistence,config}-catalog.md` 与 `primitives` / `error.ts` / `settings` / `skill` / `vendor/cordis/src/` **全零 diff**。
+
+> **本节只做「接缝 → 一句判据 → 卡片」的速查。** 适配动作、代码位置与完整因果一律在主位 `dsh-plugin-peer-adapt/references/version-delta-ledger.md` 的 VD 卡里（行号不在此复述——行号是消耗品）。
+
+| 接缝 | 判据（一句就够） | VD id |
+|---|---|---|
+| **`pwsh` 的 `description`：模型必填、执行期可省**（rc.4 `bash` 的镜像） | 模型 schema 的 `required` 仍是 `['description', 'command']`、描述文本不变；**执行/回放**接受省略（`PwshToolArgs.description?: string`，rc.5 `:85`）；**传入了**就必须是非空白字符串（空白串由 `validatePwshArgs` 拒、`null`/数字由 schema 类型拒）；内联 `presentCall` 省略时前景卡**无 `description` 键**（`:617`）、后台卡**无 `content` 键**（`:611`）；`:640` 把模型 `required` 补回 | `VD-030-030-25` |
+| **终端卡模型：省略 `description` 的一次性命令识别扩到 `pwsh`** | 不再限定 `name === 'bash'`：`oneShot = 'kind' in block && recordedAbsolutePath(block.meta, 'cwd') !== undefined`（`:214`）；不满足仍 `persistent: true` 通用行；`shellCall` 只接 `bash`/`pwsh`（`:201`）；`description: null` / 空白仍返回 `null` | `VD-030-030-26` |
+| **新判据 `isStatuslessShellCall`：spill + 超时转后台尾标** | `PROMOTED_MARKER = /(?:^\|\n)\[still running after [^;\n]+ms; moved to background job [^\]\n]+\]$/`（`:255`，**尾标须在输出末尾**）；`isSpilledShellCall` 改名扩义为 `isStatuslessShellCall`（`:264`）= `hasSpillNotice(output) \|\| PROMOTED_MARKER.test(output)`；为真 → `terminalCardModel` 返回 `null`（`:352`）→ 可展开通用行，**无终端卡、无退出码、无完成状态**；显式 `run_in_background: true` 的结果短路返回 `false`，仍走后台 job 回执 | `VD-030-030-26` |
+| **内部符号改名，不是公开 API 变更** | `isSpilledShellCall` → `isStatuslessShellCall` 位于 `terminal-card-model.ts`（ui-tool **内部模块**）；`packages/client/ui-tool/src/client/index.ts` 只再导出 `apply`/`inject` 与类型，包 `exports` 本车未改——只影响绕过 `./client` 入口、深导入 `@deepseek-ai/dsh-client-ui-tool/src/*`（或从源码路径 import）的代码；`bash-sample.tsx` 只跟改导入名 | `VD-030-030-27` |
+| **明确零动作面** | 装载判据（第 **17** 个连续同 blob）/ `SESSION_FORMAT_VERSION`(4) / `engines.node` 值 `^24.22.3 \|\| >=26.13.1` / 缝 140 / 槽 152 / 持久化 / 设置核心 / `ctx.root` / primitives / 错误码 / 工具目录 / config-catalog / 详情页行号（711/761/897/903）/ 指南 283→283 / 包结构 452→452 | `VD-030-030-27` |
+| **⚠ 枚举上界 / 通道** | `<0.3.0-0` 对 rc.5 **依然拒载** → 写 **`<0.4.0-0`**；枚举式清单补 `0.3.0-rc.5` 一行；**2026-12-24 实测** `latest`=0.3.0-rc.4、`next`=0.3.0-rc.5、`alpha`=**0.4.0-alpha.1**（alpha 通道已换到 0.4.0 线，不再指 0.3.0-alpha.1） | `VD-030-030-27` |
+
+**指南目录名 ≠ 落地版本**：本车 `docs/upgrade-guide/` **零 diff**（283 → 283），没有新指南、也没有新例子——第七例（rc.3 三连）仍是最近一例，见 §三十三。
+
+---
+
+## 三十六、0.4.0-alpha.1 接缝速查（2026-12-24）
+
+> 来源：`dsh-v0.3.0-rc.5 → dsh-v0.4.0-alpha.1`（`e018ed8b99eca2bef24dcd5299146e4e9ab002c4`，PR #11071，2026-12-23 21:11:00 +08）。**0.4.0 线开线车，迄今单车间隙最大**：5486 files / +159633 / −100495，`vendor/` 80 files / +4612 / −666；**36 篇官方指南一次性新增（跨 rc.2/rc.3/rc.4/0.4.0-alpha.1 四个目录）+1 篇删除**。逐面实测与指南清单在 [../source-analysis/v0.4.0-alpha.1/README.md](../source-analysis/v0.4.0-alpha.1/README.md)，作者面向全量处方在 [v0.4.0-migration.md](v0.4.0-migration.md)。闸门 blob `2e4ca5736a77` 第 **18** 个连续同 blob tag、`SESSION_FORMAT_VERSION` 仍 **4**（`:93`）、根 `engines.node` 值不变、`llm/error.ts` 与 `settings/src/index.ts` 零 diff、`ctx.root` 仍 property——**但跨 minor，上界 `<0.4.0-0` 同样不覆盖本车**。
+
+> **本节只做「接缝 → 一句判据 → 卡片」的速查。** 完整因果、迁移样例与行号锚点一律在主位 `dsh-plugin-peer-adapt/references/version-delta-ledger.md` 的 VD 卡里（行号是消耗品）。
+
+| 接缝 | 判据（一句就够） | VD id |
+|---|---|---|
+| **⚠ 跨 minor：peer 上界** | `0.4.0-alpha.1` > `0.4.0-0`（semver 数值 `0` < 字母 `alpha`）→ `<0.4.0-0` **拒载**；支持 0.4.0 线写 **`<0.5.0-0`**；枚举式清单补 `0.4.0-alpha.1`；本包自身 `engines.dsh` 已抬为 `>=0.1.0-rc.8 <0.5.0-0` | `VD-030-040-01` |
+| **能力缝 140 → 141（+3 / −2）** | +`ctx.auxiliaryModel`（core，owner `auxiliary-model`）；+`ctx.execHostPolicy`（service，**`ctx.toolExecHosts` 改名**）；+`ctx.worktreeUi`（service，owner `client-ui-worktree`）；−`ctx.toolExecHosts`（改名）；−`ctx.workflowEngine`（随 workflow/ralph 移除）。`ctx.execHostOption` owner 改 `client-ui-exec-host` 且语义改 host workspaces；`ctx.worktrees` 消费方增 `client-ui-worktree`、`experimental-client-ui-forge` | `VD-030-040-02` |
+| **槽 152 → 160（+9 / −1）** | +`conversation.hero.headline`（hoc/root）、+`conversation.hero.workspace.mark`（list/session）、+`conversation.input.model.teamIcon`（single/session）、+`plugins.bundle.settings`（list/root）、+`plugins.item.preview`（keyed/root）、+`plugins.section.detail`（keyed/root）、+`sidebar.right.tab.document.office.pdf.action`（keyed/session）、+`sidebar.workspaces.header.action`（list/root）、+`workspace.dialogs.directoryFlow`（single/root）；**−`connectors.actions`**（list/root） | `VD-030-040-03` |
+| **持久化 65 → 66 event** | +**`environment/change`**（SHA `720aefd2…`）；**5 个既有 SHA 换值**：`assistant/attempt`、`assistant/message`、`compaction/summary`、`llm/retry`、`turn/end`；删 Workflow payload 类型表；`llm/retry` 失败原因带 `traceId?`、`max-tokens` 带 `maxTokens?`；`SESSION_FORMAT_VERSION` 仍 4 | `VD-030-040-04` |
+| **Cordis 4.2.2-alpha.3：关联服务键 `.` → `:`** | `remote.<ns>`→`remote:<ns>`、`connection.authentication`→`connection:authentication`、`uiSession.<name>`→`uiSession:<name>`；改 `inject`/`ctx.inject/get/set/provide/isolate/intercept`/Loader `isolate`/`intercept`/`Service.tracker.associate`；**属性读 `ctx.<父>.<子>` 仍点号**；`.` 目前被静默归一（无警告照跑）——**临时兼容，后续 breaking 删除** | `VD-030-040-05` |
+| **Cordis 监听器选项 / 作用域导出** | `ctx.on`/`ctx.once` 第三参是 `EventOptions` 对象，**boolean `true` 不再 prepend**（按普通顺序注册，tsc 报错）→ `{ prepend: true }`；`@deepseek-ai/dsh-agent` 删 `agentCarrier` → `@deepseek-ai/dsh-scope` 的 `scopeTarget(agent, agent)`；`@deepseek-ai/dsh-subagent` 删 `parentAgentOptionsForDelegation` | `VD-030-040-06` |
+| **`workflow` / `ralph` 整族移除** | 模型可见工具少 `ralph`、`workflow`；删包 `dsh-workflow`、`dsh-workflow-ptc`、`dsh-tool-workflow`、`dsh-tool-ralph`、`dsh-experimental-ralph-bundle`、`dsh-client-ui-workflow-run`；缝 `ctx.workflowEngine` 消失；打开 profile **自动移除**退役 ralph bundle；旧会话仍可读但无 workflow run 卡 | `VD-030-040-07` |
+| **执行主机策略改名 + 授权反转** | `dsh-tool-exec-host` → **`dsh-exec-host-policy`**（id `exec-host-policy`）；`ctx.toolExecHosts` → **`ctx.execHostPolicy`**；投影 `toolExecHost`→`execHostPolicy`；错误码 `EXEC_HOST_SELECTION_INVALID` / `WORKTREE_HOST_UNSUPPORTED`；**每会话有允许主机列表，默认仅本机**，越界 **`HOST_NOT_ALLOWED`**；`allowHostSwitch` 删除；旧会话曾选远端主机的在新会话继续；Execution Host bundle 改 host workspaces 并需 `workspaces` 设置 | `VD-030-040-08` |
+| **Workspace / Schedule 存储域 v3** | workspace 拥有 environment（列 directories），**`Workspace.path` / `status()` 删**；schedule 用 **`workspaceId`** 命名 workspace；**旧版拒绝读被重写文件**；`workspace/follow`/`IWorkspaces`/UI 注入面带 environment（baseline+increment）；新包 `dsh-session-environment`；worktree 选项与 `forgePanel` 相关 Remote → `worktreeUi` / `dsh-client-ui-worktree` | `VD-030-040-09` |
+| **Agent / Subagent 面** | 工厂合并为 `AgentFactory.start(ownerCtx, request)`；`ctx.agents.register` 删 → 测试用 `registerTestAgent`；`create` 传 seed/parentSource 等 → `AGENT_INVALID_OPTIONS`；**`agent/request-error` → `agent/request-finish`**（`reason: FinishReason`、`config: LlmCallConfig`；删 `RequestErrorAction`）；子代理去 `outputSchema`，返回最终 assistant 输出 | `VD-030-040-10` |
+| **辅助模型 `@deepseek-ai/dsh-auxiliary-model`** | 新 core 缝 `ctx.auxiliaryModel`；标题/Timeline/翻译默认改走 DeepSeek Flash（账号→API key→主模型，**改变内容去向与计费**）；标题/Timeline 改 `auxiliary-model-session-title`/`-timeline-report` 的 `config.model`/`config.reasoningEffort`；翻译 provider → **`llm`**、`llmTimeoutMs`/`llmMaxOutputTokens`、`LlmTranslationSpec`；**退役字段令插件校验失败不启动** | `VD-030-040-11` |
+| **工具注册表选择器退役** | 删 `@deepseek-ai/dsh-agent-tool-presentation`；`config.mode: native` → `dsh-tool-registry-native`（行 ID `tool-registry-native`）、`ptc` → `dsh-tool-registry-ptc`；删 `config.mode` 与选择器行；症状：预设消失 / `never started` / `waiting for ptcRuntime` | `VD-030-040-12` |
+| **其余指南批（17 篇）** | `session/page` Remote 删 → `session/events`；`session.fork` 去 `origin`、只在已存事件处切、`parentSource.continuation`；pi-ai 1.10/1.11 共删 96 条模型 + 图默认 2000px；`compaction-basic` 拒 `compactionRetries`、`retainTail`、`minSummaryTokens`；`credentials` 启动必需；CUA `relative`→`normalized`、系统输入默认开放；`SessionPersistence` 两个删除抽象成员；`JobRegistry.detach()` + `'detached'`；`newFilePreview` 失效；`chat-session-stats` 删 legacy | `VD-030-040-13` |
+| **客户端 / 数据面** | primitives **+4 / −0**（`FailureNotice`、`useRetryNotice`、`useRetryMenu`、`type MenuRetry`）；DOM 锚 `711/761/897/903` → **`578/629/861/866`**（`.detailSections` CSS `:1604`→`:1739`，仍 flex；组件/CSS 大规模重构）；工具目录包行 39→37；包 **452 → 450**（+6/−8） | `VD-030-040-14` |
+| **明确零 diff 面** | 闸门（第 18 个连续同 blob）/ `SESSION_FORMAT_VERSION`(4，`:93`) / `engines.node` 值 / `llm/error.ts` / `settings/src/index.ts` / `ctx.root` 形态；`vendor/` **不再是纯版本串**（cordis src 6 文件 +58/−36 即上三项行为变更） | `VD-030-040-01` / `-14` |
+
+**指南目录名 ≠ 落地版本（本车是极端例）**：新增 36 篇全在 alpha.1 落地，却分挂 `v0.3.0-rc.2/`(7)、`v0.3.0-rc.3/`(5)、`v0.3.0-rc.4/`(13)、`v0.4.0-alpha.1/`(11) 四个目录；删除 `v0.2.3-alpha.4/exec-host-ssh-node-runtime/` 三件套。同一两目录（rc.2/rc.3/rc.4）里 rc.5 时并无这些指南——**「指南挂在哪个版本目录」与「变更在哪一车落地」再次完全脱钩**。
+
+---
+
+## 三十七、0.4.0-alpha.2 接缝速查（2026-12-27）
+
+> 来源：`dsh-v0.4.0-alpha.1 → dsh-v0.4.0-alpha.2`（`22f5e5ba5fe4990824a6d5101e75d752763d9ac0`，2026-12-26 12:53:28 +08）。**0.4.0 线内功能面大车**：2447 files / +54553 / −39509；缝 141→148、槽 160→161、11 event SHA 换值、包 450→457、指南 318→333（+15）。闸门 blob `2e4ca5736a77` 第 **19** 个连续、会话格式 4、Node 地板不变；上界保持 `<0.5.0-0`，枚举式 `engines.dsh` 补 `0.4.0-alpha.2`。
+
+> **本节只做「接缝 → 一句判据 → 卡片」的速查。** 完整因果、迁移样例与行号锚点一律在主位 `dsh-plugin-peer-adapt/references/version-delta-ledger.md` 的 VD 卡里（行号是消耗品）。
+
+| 接缝 | 判据（一句就够） | VD id |
+|---|---|---|
+| **⚠ Timer 服务键 `timer` → `std:timer`** | 读服务改 **`ctx.std.timer`**（或 `ctx.get('std:timer')`），`ctx.timer` 已不存在；`inject`/`ctx.inject()`/`@Inject()`/`ctx.get/provide/isolate/intercept` 里的 `'timer'` 全换 `'std:timer'`；`ctx.timeout/interval/throttle/debounce/setTimeout/setInterval` 仍在 `ctx` 上但须 inject `std:timer`；Loader 行 `id` 可留 `timer`；症状：升级后插件不激活、`ctx.timer` undefined | VD-030-040-15 |
+| **Cordis 4.2.2-alpha.4 加性 API** | `ctx.std`（`Namespace<this,'std'>`）、`ctx.reflect.namespace(name)`（`ctx[name].*` 映射 `name:*` 服务，返回 disposer）、`ctx.fiber.signal`（开始卸载时 abort 的 AbortSignal）、`ctx.fiber.task(cb)`（活动任务，卸载等 settle；非运行态抛 `CordisError('INACTIVE_EFFECT')`）；vendor 全族 `*-alpha.4` | VD-030-040-15 |
+| **Forge 拆六子服务** | `ctx.forge.status`（`watch`/`watchBrief`/`latest`/`refresh`/`expectChange`/`fetchChecks`）、`.actions`（`markReady`/`merge`/`changeState`/`setAutoMerge`/`updateBranch`/`rerunChecks`/`requestReviews`/`reviewerCandidates`）、`.code`（`diff`/`fileText`/`fileUrl`/`mergeBase`/`commits`/`compare`）、`.review`（**`read`←`readReview`、`write`←`writeReview`、`submit`←`submitReview`**、`viewedFiles`、`setViewed`）、`.discussion`（`readDescription`/`readActivity`/`addComment`）、`.viewer`（**`sources`←`viewerSources`、`list`←`listForViewer`、`count`←`countForViewer`**）；`register`/`describe`/URL 映射/`findByHead`/`readiness` 仍在 `ctx.forge`；子键须 `inject`（如 `['forge','forge:status','forge:review']`）否则读取即抛；`ForgeProvider` 成员同名六组，`this` 是组对象 | VD-030-040-16 |
+| **`findByHead` resolve 化 + 新错误码** | `ctx.forge.findByHead` 与 `ForgeProvider.findByHead` 对未服务 host/拒绝/超时/不可读答案**不再 reject，resolve `ForgeFailure {code,message}`**（先判 `'code' in found`）；无 provider 抛 `ForgeError` **`FORGE_PROVIDER_UNAVAILABLE`**；参数被拒 **`FORGE_INVALID_ARGUMENT`** | VD-030-040-16 |
+| **新缝 `ctx.sessionSearch` + 两新包** | `@deepseek-ai/dsh-session-search` + `dsh-session-search-sqlite`；base/Web bundle 带 `session-search-sqlite` 行；读 profile Session 持久化（含默认 JSONL），缓存 `<DSH home>/cache/session-search/`，子串匹配（case folding 后）；`session-query-sqlite.openAt` 不再影响搜索；`docs/tool-catalog.md` 的 `tool-session-query` 行 Requires 增 `ctx.sessionSearch` | VD-030-040-17 |
+| **模型搜索工具参数换血** | `session_search`/`session_event_search` **删** `availability`、`event_types`、`event_surfaces`、`surfaces`；**加 `fields`**（titles / user prompts / responses / thinking / tool calls / tool results） | VD-030-040-17 |
+| **Remote：删 `session/search` → `session/searchStream`** | `ctx.remote.session.search({query})` 失败；改迭代 `ctx.remote.session.searchStream({ query, archived: 'include' }, signal)`，收 `matches` 帧的 `items`，从最后 `done` 帧读 `hasMore`/`available`/`complete`；remote-access role 的 `global` 与 `session` 两处把 `session/search` 换 **`session/searchStream`** | VD-030-040-17 |
+| **PTC 收敛到 `scoped-repl`** | `@deepseek-ai/dsh-ptc-runtime-node` 删 `executionMode`/`scriptPersistence`/`replScoped`（非默认值校验拒）与子路径 `./configuration`、`resolvePersistentExecution`；状态保持看 `PtcRunRequest.stateOwner`（常驻传 Agent，512 MiB heap；一次性/嵌套不传→临时进程）；`per-call` 顶层 `return`、`vm-script`、`_`/`_error` 不再可用；`CuaAccess.ptcConfiguration()` 去 `writable`、`enablePersistentPtc()` 不再改 profile | VD-030-040-18 |
+| **`ctx.agentLoop.create` 删 → `ctx.agents.create()`** | `inject` 加 `agents`（`dsh-agent-loop` 仍要挂载）；`ctx.agents.create({ sessionId: id, agentOptions: options, meta })` 返回 handle，取 `handle.agent`；`dispose()` 后 `ctx.agents.get(id)` 为 `undefined` | VD-030-040-19 |
+| **Workspace Files 显式 `WorkspaceLocation`** | 六 RPC（`read`/`readBytes`/`stat`/`changes`/`list`/`search`）改 `(sessionId, { path, hostId? }, ...)`，`path` 必须绝对（`readBytes` 相对时 `options.baseFile` 也绝对）；`WorkspaceFileScope` 删 `workspaceRoot` 改 `roots: {host, rootDir}[]`；`sessionFileAddress`/`fileAddressFor` 收 `hostId`（`?host=`）；`ContextMenuTargetMap` 远端带 `hostId`；`officeKit.render`/`officePreview.open` 拒绝相对路径（`gateway/bad-request`），remote-only → `document-render/failed`(`unavailable`) / `workspace-file/host-not-authorized` | VD-030-040-20 |
+| **`workspace/session-stop` 改 `{ sessionIds }`** | 负载 `SessionActivityRequest {sessionId}` → **`SessionStopRequest {sessionIds}`**；归档派单元素，永久删除取写锁前派全集（根优先）、等最多 `deleteReleaseTimeoutMs`；监听方逐 id 停工作并释放 Agent handle；job kill 理由 `session archived` → **`session stopped`** | VD-030-040-20 |
+| **Subagent fork / Team** | 本地 fork（`provider:'fork'`）继承到 `startActivation()` 时全部已录事件（排除进行中 step，可含 queued input，子不处理）；用 `session.inheritedEventCount` 定位；继承到带预设的 `turn/start` 后 `ctx.agentPresets.select()` 报 **`agent-preset/locked`** → 要自己的预设改 `provider:'spawn'`。Team：模型菜单开关写 `agent-team.defaultEnabled` 作为新 root Session 默认（重启保持）；`TeamService.Config(raw).defaultEnabled` 是活引用（`.get()`）；类型用 `ReturnType<typeof TeamService.Config>` 或 `@deepseek-ai/dsh-agent-team` 的 `Config` | VD-030-040-21 |
+| **Web 组合拆包 + 滚动标记** | `dsh-client-ui-commands` 不再提供 `ctx.commandUi`（定义在 `@deepseek-ai/dsh-client-commands/client`）→ 自定义组合加 `id: client-commands` 行在 `ui-commands` **之前**（两行都留）；`popupFor(scope)` 只留 `dismiss()`。`dsh-client-ui-input-trigger` 不再提供 `inputTriggers` → 并列 `@deepseek-ai/dsh-client-input-trigger`，值导入改 `/client`。`data-conversation-overscroll`/`data-conversation-scroll-anchor` 只对 scrollport（`closest('[data-conversation-scroll]')`）生效；**`data-conversation-composer-overlay` 删除** → View 根元素 CSS `z-index:1; flex:1 1 0; min-height:0; margin-block:1px calc(-1*var(--dsh-composer-height,152px)); overflow:hidden` 并去 `height:100%` | VD-030-040-22 |
+| **CUA 预构建 helper / compaction 触发** | CUA：macOS/Windows provider 加载构建期 helper，`buildTimeoutMs`/`sourceSigning` 被忽略；`@deepseek-ai/dsh-cua/native-build` 删 `buildNativeExecutable`；macOS 用 `DSH_CUA_SIGNING_IDENTITY`/`DSH_CUA_SIGNING_KEYCHAIN`；源码 checkout `pnpm run build:artifacts` 或 `pnpm run build:native-cua`；WSL 挂 Windows 给 `helperPath`。compaction：触发点 `floor(min(W×thresholdRatio, W − headroomTokens))`（不扣输出上限），默认 **0.9 / 32768**；`maxTokens` 默认 65536；摘要留不够 `minSummaryTokens` → `step compaction failed: compaction-basic: …` 跳过该模型，切模型 `MODEL_SWITCH_COMPACTION_FAILED`；`headroomTokens < 21846` 需 `maxTokens`/`minSummaryTokens` ≤ 3/4 headroom；保旧：`thresholdRatio:0.8` + `headroomTokens:321536` + `maxTokens:65536` | VD-030-040-23 |
+| **能力缝 141 → 148（+7 / −0）** | +`ctx.forge.actions`、`ctx.forge.code`、`ctx.forge.discussion`、`ctx.forge.review`、`ctx.forge.status`、`ctx.forge.viewer`（`service`，owner `experimental-forge`）、+`ctx.sessionSearch`（`seam`，owner `session-search`）；`ctx.forge` 与 `ctx.sessionQuery` 仍在 | VD-030-040-17 + VD-030-040-24 |
+| **槽 160 → 161（+1 / −0）** | +`conversation.input.reference.icon`（**keyed / session**，draft reference 图标，key = source 名；ownerProps `reference`/`size`/`className`；`conversation.composer.bar` 的入口挂载时声明；open key 域无占用、replaceRisk none）。非计数：`shell.overlay` occupant 增 `client-ui-plugin-recommendations FailureToast id 'plugin-recommendations.failure'`；`sidebar.workspaces` ownerProps 增 `collapsed: boolean` | VD-030-040-24 |
+| **持久化 66 → 66（11 SHA 换值）** | `agent/inbox/spliced`、`assistant/attempt`、`assistant/message`、`compaction/summary`、`developer/message`、`session/title-llm-request`、`system/message`、`team/message/queued`、`tool/ptc-dispatch`、`tool/result`、`user/message`；事件名集合与 payload 字段文字不变，只 SHA 与共享类型 SHA 变 | VD-030-040-24 |
+| **包 450 → 457（+7 / −0）** | `@deepseek-ai/dsh-client-commands`、`dsh-client-input-trigger`、`dsh-session-search`、`dsh-session-search-sqlite`、`dsh-typert-api-extractor`、`dsh-util-text-detection`、`dsh-util-text-secrets`；sync 窄口径 441→448 | VD-030-040-24 |
+| **明确零 diff 面** | 闸门（第 19 连续）/ `SESSION_FORMAT_VERSION` 4（`:93`）/ `engines.node` / `llm/error.ts` / `settings` / `locale` / `primitives`（224）/ `PluginManagerPage` DOM 锚 `578/629/861/866` / `skill` 缝 / `ctx.root` 仍 symbol-only | VD-030-040-24 |
+
+**指南目录名 ≠ 落地版本**：新增 15 篇中 `v0.4.0-alpha.1/compaction-pressure-trigger` 挂在**上一车目录**而落地在本车（第八例起）；其余 14 篇在 `v0.4.0-alpha.2/` 目录。
+
+---
+
+## 三十八、0.4.0-alpha.3 接缝速查（2026-12-27）
+
+> 来源：`dsh-v0.4.0-alpha.2 → dsh-v0.4.0-alpha.3`（`aea4633933c8dbe57e6f1dec92d368e28f117ce4`，2026-12-26 22:19:40 +08，PR #11249）。**类型面收口 + 内部性能/CSS 重构车**：805 files / +5259 / −1902；缝 148→147（−`ctx.config` 表行）、指南 333→335（+2）、槽 161、持久化、primitives、errors、settings、locale、工具目录、DOM 锚、包 457→457、vendor 全部零 diff；闸门 blob `2e4ca5736a77` 第 **20** 个连续、会话格式 4。
+
+| 接缝 | 判据（一句就够） | VD id |
+|---|---|---|
+| **🔴 LLM 类型 map 声明改 `@deepseek-ai/dsh-llm/types`** | `MessageSourceMap`/`ContentBlockMap`/`FinishReasonMap`/`ModelModalityMap` 的 `declare module '@deepseek-ai/dsh-llm'` → **`'@deepseek-ai/dsh-llm/types'`**，配 `import type {} from '@deepseek-ai/dsh-llm/types'`；同一编译混用两模块名可能**静默丢一组声明** → `Type '"my-plugin"' is not assignable to type 'MessageSource'`；仅类型检查变化，运行时/日志/导出不变，已编译插件无需重建；Host 从包根导入 `createUserMessage` 不改 | VD-030-040-25 |
+| **🟡 transcript 宽度变量在消息列被重置** | Chat 消息列重置 `--dsh-chat-content-width` 与 `--dsh-composer-card-max-width`；`conversation.chat.node` 等列内渲染器 `var()` 取 fallback、无 fallback 声明被丢 → 宽度改 **`100%`**，气泡 cap 改 `min(var(--dsh-chat-bubble-max-width, calc(748px * 0.702)), 82%)`；composer/dock/hero/`conversation.chat.aside`/其它 View 不受影响。**指南挂 `v0.4.0-alpha.2/transcript-width-variables`、本车落地** | VD-030-040-26 |
+| **🟡 缝表 −`ctx.config`（非 API 删除）** | 148 → 147；`ctx.config: SyncedConfigService` 声明从 `packages/client/config/src/types.ts` 挪到 `src/client/index.ts`，仍由 `client-modules` 提供，调用方无需改 | VD-030-040-27 |
+| **⚪ 其余** | transcript restyle 性能基准、`client/modules/boot-graph.ts` 内部模块、`ui-primitives/input-modality.ts`（未进导出面）、`verify-cordis-context-isolation.ts` 内部闸、tsconfig 调整、`compaction-basic/summarizer.ts` 小改、`typert/protocol` 补 `ctx.typert`/`ctx.invocation` 类型——**无公开契约动作** | VD-030-040-27 |
+| **明确零 diff 面** | 闸门（第 20 连续）/ 会话格式 4（`:93`，文件 blob 变仅因 import 改 `/types`）/ `engines.node` / `llm/error.ts` / `settings` / `locale` / `primitives` / DOM 锚 / `tool-catalog` / `vendor`（仍 `*-alpha.4`） | VD-030-040-27 |
+
+---
+
+## 三十九、0.4.0-rc.1 接缝速查（2026-12-27）——**零动作车**
+
+> 来源：`dsh-v0.4.0-alpha.3 → dsh-v0.4.0-rc.1`（`a27af8b2726eccfcbdbffc1c79b5100248bb81bc`，2026-12-26 23:42:48 +08，PR #11261）。477 files / +494 / −486：**473 个 `package.json` 只改 `version` 行**（→ `0.4.0-rc.1`）+ 4 个 `ui-settings-models` 8 语欢迎语文案/测试/快照（去「0.2 版本」硬编码）；**vendor 18 包从 `*-alpha.4` 转正稳定线**（cordis `4.2.2-alpha.4` → **`4.3.0`**、cosmokit `1.11.0`、schemastery `3.21.0`、timer `1.4.0`、http `1.7.0`、loader 等 `1.3.0`、element `0.4.0`、fetch-file `1.1.0`、im 六包 `4.1.0`/`5.1.0`），**`vendor/**/src` 零文件改动**。**全部受监视面零事实 diff**：闸门 blob `2e4ca5736a77` 第 **21** 个连续、会话格式 4、Node 地板、缝 147、槽 161、持久化 66、primitives、错误码 54、settings、locale、DOM 锚、工具目录 37、skill 缝、指南 335、包 457→457。上界 `<0.5.0-0` 保持，枚举式 `engines.dsh` 补 `0.4.0-rc.1`。**没有需要插件作者动手的变更。** npm（2026-12-27 实测）：`next`=0.4.0-rc.1、`alpha`=0.4.0-alpha.3、`latest`=0.3.0-rc.5。
+
+| 接缝 | 判据（一句就够） | VD id |
+|---|---|---|
+| **零事实 diff（16 面）** | 闸门 / 会话格式 / 错误码 / 缝 / 槽 / 持久化 / 设置 / DOM 锚 / locale / primitives / engines.node / 包结构 / 指南 / 工具目录 / `ctx.root` / skill 缝——全部与 alpha.3 相同；无需改任何插件代码 | VD-030-040-28 |
+| **vendor 转正（仅版本串）** | 18 个 `package.json` 各只改 `version`：cordis `4.3.0` 等；源码 0 行改动，不引入新行为 | VD-030-040-29 |
+| **枚举式 `engines.dsh`** | 补 `0.4.0-rc.1` 一行（0.4.0 线各 tag：alpha.1 / alpha.2 / alpha.3 / rc.1） | VD-030-040-29 |
+
+---
+
+## 四十、0.4.0-rc.2 接缝速查（2026-12-30）——**POSIX 新文件默认 `0644`**
+
+> 来源：`dsh-v0.4.0-rc.1 → dsh-v0.4.0-rc.2`（`29eacede0b60be1d4943f53ab40854d55a207ffd`，npm 2026-12-29 19:51:58 +08）。587 files / +2868 / −742。**受监视 16 面只有 `guides` 真变（+1，335→336）**；`engines` 仅 blob 变（值 `^24.22.3 || >=26.13.1` 不变）。其余 14 面零 diff：闸门 blob `2e4ca5736a77` 第 **22** 连续、会话格式 4（`:93`）、缝 147、槽 161、event 66（SHA 全不变）、primitives 224、errors 54、settings、locale、DOM 锚 578/629/861/866、工具目录、skill 缝、包 457（0/0）、vendor 零 diff（`4.3.0` 稳定线）。npm 2026-12-30：`latest`=`next`=0.4.0-rc.2、`alpha`=0.4.1-alpha.1。
+
+| 接缝 | 判据（一句就够） | VD id |
+|---|---|---|
+| **🟡 POSIX 新建文本文件默认 `0644`**（原 `0600`） | `write`、`apply_patch`（Add File）、`ctx.fs.writeText` 创建新文件请求 mode **`0644`**；替换已有文件保留原 rwx 位；`umask 022` 时同机可读 → 敏感文件改 `umask 077` 启动或放 `mkdir -m 700` 私有目录；指南 `v0.4.0-rc.2/new-text-file-permissions` | VD-030-040-30 |
+| **🟢 枚举式 `engines.dsh`** | 补 `0.4.0-rc.2` 一行（0.4.0 线各 tag）；区间 `<0.5.0-0` 保持 | VD-030-040-30 |
+| **明确零 diff 面** | 闸门（第 22 连续）/ 会话格式 4 / `engines.node` 值 / `llm/error.ts` / 缝 147 / 槽 161 / 持久化 66 / primitives 224 / settings / locale / DOM 锚 / 工具目录 / skill 缝 / 包 457 / vendor 零 diff | VD-030-040-30 |
+
+---
+
+## 四十一、0.4.1-alpha.1 接缝速查（2026-12-30）——**0.4.1 线开线车：作者面向断裂回归**
+
+> 来源：`dsh-v0.4.0-rc.2 → dsh-v0.4.1-alpha.1`（`c66d0951286d8351e85186dc50d660ae2703ba4c`，npm 2026-12-29 21:36:14 +08）。3996 files / +64766 / −27442（官方 tarball 快照仓 diff）。**16 面中 8 面真变**：槽 161→**163**（+`permission.confirmation.content`、+`tool.call.annotation`）、primitives 224→**229**（+5 导出）、缝 147→**149**（+`cuaTools`、+`deepseekAccountNotifications`）、包 457→**460**（+`deepseek-account-notifications`/`tool-cua`/`shell-local`）、指南 336→**353**（+17）、`tool-catalog.md` 变、`settings`/`cordis-root` blob-only（事实未变）。零 diff：闸门 `2e4ca5736a77` 第 **23** 连续、会话格式 4（`:93`）、errors 54、persistence 66（SHA 全不变）、DOM 锚 578/629/861/866、locale、skill 缝、`engines.node` 值。vendor `4.3.0`→**`4.3.1-alpha.1`** 家族（61 files / +266 / −223，cordis src 实改）。npm 2026-12-30：`alpha`=0.4.1-alpha.1、`latest`=`next`=0.4.0-rc.2。
+
+| 接缝 | 判据（一句就够） | VD id |
+|---|---|---|
+| **🔴 新槽 ×2** | `permission.confirmation.content`（权限确认内容位）、`tool.call.annotation`（工具调用注解位）；旧槽零删改 | VD-030-041-01 |
+| **🔴 primitives 导出 +5** | `DisclosureAccessoryProvider`、`DisclosureAccessoryProviderProps`、`PermissionIconAutoReviewOffMedium`、`PermissionIconAutoReviewOffRegular`、`RiskConfirmationRemember` | VD-030-041-01 |
+| **🟡 新缝 ×2** | `ctx.cuaTools`、`ctx.deepseekAccountNotifications`；缝表 147→149；三新包同步（见下） | VD-030-041-01 |
+| **🟡 包 +3** | `@deepseek-ai/dsh-deepseek-account-notifications`（`account/deepseek-account-notifications`）、`@deepseek-ai/dsh-tool-cua`（`computer-use/tool-cua`）、`@deepseek-ai/dsh-shell-local`（`shell/shell-local`）；口径 457→460 | VD-030-041-01 |
+| **🔴 Cordis `4.3.1-alpha.1` fiber 生命周期** | `CordisError`→`FiberError`（跨 copy 用 `FiberError.is`）；`INACTIVE_EFFECT` 拆 **`NOT_LIVE`**/`DISPOSED`（不发 `PENDING`）；`fiber.uid`→**`fiber.id`**、`assertActive()`→**`assertLive()`**、`fiber.uid===null`→`fiber.isDisposed`、`runtime.fibers` 变 **`Set`**（`.size`）；bail/serial 首 listener 返 `false` 即停、`isBailed` 删→`!isNullable`（@deepseek-ai/cosmokit）；live 时取得的 fiber signal 进 `UNLOADING` **同步 abort**（原延迟一 microtask），abort listener 不得改 fiber 状态 | VD-030-041-02 |
+| **🔴 `agentPresets.recompose` → `select`** | Host 服务不再暴露 `recompose`；改 `await ctx.agentPresets.select(agent, id)` 返回 preset id；`select` 串行化+检查锁定+记 `agent-preset/selected`（勿再手 append）；运行中/已记录预设启动的 turn 抛 `agent-preset/locked`；建 Agent 仍 `mount(agentCtx,id)` | VD-030-041-03 |
+| **🔴 原生 CUA 改 preset opt-in** | 只有挂 `@deepseek-ai/dsh-tool-cua` 的 preset 才拿到原生 CUA 工具/指令/可选 `computer-use` skill；Minimal 默认无 `cua_run_code`，Chat/Minimal 省略该插件；自定义 preset 与保存的 built-in 插件清单须显式补行 | VD-030-041-04 |
+| **🔴 默认会话模式改 `ptc`；Creator 移除** | Web/Desktop 默认 Agent Mode（程序化工具调用 `ptc`），`sdk-preset`/headless 同；`standard`→Legacy 默认禁用、`minimal` 隐藏、内置 `cordis` Creator 移除；Web/Desktop 保存的 Standard/Minimal/Creator 默认改选 Agent；存量 Standard/Creator 会话与定时任务走 Legacy、Minimal 保持；`cordis` 无自定义时解析到 `standard` | VD-030-041-05 |
+| **🔴 `writeText`/`writeBytes` 第三参必填 `FsWriteOptions`** | 原可选 guard → 必填 `{ createMode, expected? }`；缺省/裸 guard 报 `FS_INVALID_ARGUMENT`；旧文本 0o644/字节 0o600 改成显式 `createMode`；POSIX `writeBytes` 也遵守 umask；远端 SSH helper 升 **protocol 4** + 更新 `helperHash`，exec host **protocol 2.0**（默认 `daemon-2.js`，覆写 `daemonPath` 按主版本分路径） | VD-030-041-06 |
+| **🔴 `SessionSnapshot.pendingSubmissions` → `inbox`** | `SessionSnapshot.inbox: InboxDisplay`（`queue`/`admitting`/`steering`/`hasUnsettled`）取代 `pendingSubmissions`；`PendingSubmissionPlacement` 去 `'transcript'`；`SessionProjectionMap` 增 `admitting`；`ChatFlowOwnerProps` 增必填 `admittingInputs`（在 `RunningStatus` 与空开头 Turn 控件之前渲染）；测试夹具改 `inbox: EMPTY_INBOX_DISPLAY` | VD-030-041-07 |
+| **🔴 本地 shell 共享 peer** | `dsh-bash-local`/`dsh-pwsh-local` 需 peer **`dsh-shell-local`**（同版本）；executor 需 `dsh-timeout`/`dsh-error`；删 `assertServiceableBashConfig`/`assertServiceablePwshConfig` → `ctx.shell.resolve(request)`；无效配置抛 `LocalShellError` / 工具 `LOCAL_SHELL_INVALID_CONFIG`、`LOCAL_SHELL_INVALID_REQUEST`；`onExpiry:'kill'` 语义按谁先取消定 `timedOut`/`aborted` | VD-030-041-08 |
+| **🔴 DeepSeek 账号服务收敛** | `ctx.deepseekAccount` 删 `resolveRequestCredential`（→`ctx.deepseekAuth.authorize({accepts:['account'],consumer,billing,destination})`）、`openChatHistoryExport`（→`dsh-deepseek-chat-import` 自发）、`getNotifications`/`getNotificationContent`/`reportNotificationEvent`（→`ctx.deepseekAccountNotifications` 同名方法，浏览器 `remote.accountNotifications` + inject `remote:accountNotifications`）；类型搬家；`deepseekAuth` 增 `registerSource()`/`deepseek-auth/sources-changed` | VD-030-041-09 |
+| **🟡 Auto 模式按 response 整体 review** | Web/headless Auto 用户、读 Auto 错误码/结果文本的脚本：一个 response 的全部工具调用一起判（`run_code` 按一个调用审），全安全默认跳过、任一 deny 全 response 不跑、denial 终局、仅 review 失败才问用户、移除 review 插件时 Session 移到 Workspace write | VD-030-041-10 |
+| **🟡 浏览器 unary Remote 二进制改 `Blob`** | 浏览器侧 unary Remote 结果（含嵌套字段、`workspaceFiles.readBytes`）、文档预览 `content.kind==='bytes'` 的 `content.data` 由 `Uint8Array` 改 **`Blob`**；Host 仍 `Uint8Array`；请求参数/multipart 线格式不变 | VD-030-041-11 |
+| **🟡 pi-ai 1.12.0 目录收缩** | 删 22 个内置 chat 模型、11 个降容量、1 个 OpenCode 变 text-only；存量 `modelOverrides` 遇缺失 entry 报错，新 override 这些 ID 被拒；bedrock 每模型留一个地理前缀条目 | VD-030-041-12 |
+| **🟡 Schedule 清理失败拆开** | `SourceErrorCode` 去 `SOURCE_DISPOSAL_FAILED`；storage 与 Session controller 清理失败由 Cordis 分别报 | VD-030-041-13 |
+| **🟡 侧栏纯文本预览走 Code viewer** | 普通文本/源码文件统一 Code viewer；viewer 缺失/加载/挂载失败显示错误；移除内置 Plain text 选项 | VD-030-041-14 |
+| **🟡 `IWorkspaces` 增 `insideInstallationDirectory`** | 安装版 Windows desktop 的 `desktop` profile 设 `installationDirectory`；`IWorkspaces` 增必填 `insideInstallationDirectory(path)`、`create` 收 `WorkspaceCreateRequest`、`updateEnvironment` 第三参 `{ acceptInstallationDirectory }`；`workspace/create` / `workspace/updateEnvironment` 拒安装目录内路径（新错 `workspace/installation-directory`），除非 `acceptInstallationDirectory: true` | VD-030-041-15 |
+| **🟢 枚举式 `engines.dsh` / 上界** | 补 `0.4.1-alpha.1`；0.4.0 线区间 `<0.5.0-0` 天然覆盖，免改 | VD-030-041-01 |

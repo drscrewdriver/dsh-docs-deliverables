@@ -162,4 +162,8 @@ for d in cua-application-authorization cua-macos-other-spaces cua-macos-window-o
 done
 ```
 
+## wpm 对标结果（2026-12-07）
+
+同源的 Windows 侧插件 `dsh-windows-parallel-mcp` 已按本文件的四档语义发布 0.25.0：遮挡（`window_obscured`，只在 L1/L2）、原语按级准入（`scroll`/`hover`/`key`/`drag`/`mouse`）、批处理（`sequence`，非程序面）、子代理围栏与一次性系统输入审批、`stale_ref` 拆码 + `window_changed`、逐应用同意（默认 off）、提示段补四档。差距的逐条状态见 `wpm-cua-alignment-case.md` 的 P1–P7 各节。
+
 *最后更新：2026-12-07（0.2.3 线四车；「skill」= `guidance.ts` 系统提示段 `computer-use:dsh-cua` + `cua`/`cua_run_code` 工具面）*

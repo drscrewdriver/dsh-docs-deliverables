@@ -249,3 +249,119 @@ const items = value.options.filter(o => o.value !== "custom").map(option => {
 - [ ] 若档位 `sandbox: danger-full-access`，注意**不会触发内置风险确认** —— 需在 `description` 中自行写明代价
 - [ ] `description` 在输入区**只是触发器的 hover tooltip**，展开菜单里不渲染；想让人在选择那一刻看懂代价，只有塞进 `name:`（代价是它同时进 `aria-label`）
 - [ ] 档位标签只需写在 `cordis.patch.yml`，设置行与输入区共用同一渲染函数
+
+---
+---
+
+# 附：会话「…」菜单的动作贡献面（0.2.2-alpha.3 换代，2026-11-28 补）
+
+> 本篇正文讲权限选择器（一个**封闭面**的例子）。这一节补另一个极端：会话行菜单——它从「只有半开缝」换到「完全开放的服务面」，
+> 期间的兼容姿态值得单独记。数据源：0.2.2-rc.3 桌面 asar 反编译 + `dsh-manage-session` 双行删除事故。
+
+## 八、两代扩展面与三段渲染
+
+### 8.1 版本矩阵
+
+| 宿主线 | 扩展面 | 位置控制手段 |
+|---|---|---|
+| ≤0.1.5 | **无**（菜单写死 rename/fork/archive） | — |
+| **0.1.7 → 0.2.2-alpha.2** | legacy slot `sidebar.workspaces.session.menu.item` | `order`，仅限 children 段内 |
+| **≥0.2.2-alpha.3** | 服务 `ctx.contextMenus`（新包 `ui-context-menu`） | `order` + **`afterContent` 分栏** |
+
+0.2.2-alpha.3 之后 legacy slot **依然存在**（兼容），两代并存。
+
+### 8.2 渲染拓扑（这是位置问题的全部原因）
+
+`MenuOverlay` 把贡献分成三份：
+
+```js
+items:    menuEntries(items.filter(item => !item.afterContent), ...),
+footer:   menuEntries(items.filter(item =>  item.afterContent), ...),
+children: target !== null && renderSlot(`contextMenu.content`, { target, dismiss: close }, ...),
+```
+
+`Menu` 原语渲染顺序固定为 **items → children → footer**。
+
+```
+┌─ items 段 ─ afterContent ≠ true ──────────────────┐
+│ pin 100 · rename 200 · fork 300 · copy-ID 450 ·   │
+│ open-in-app 500                                    │
+├─ children 段 ─ contextMenu.content slot ──────────┤
+│ legacy 席位 sidebar.workspaces.session.menu.item   │
+│ 的全部 React 贡献（插件老面都在这里）              │
+├─ footer 段 ─ afterContent === true ───────────────┤
+│ archive 600（宿主把归档放这里）                    │
+└───────────────────────────────────────────────────┘
+```
+
+**位置判定公式**：`位置 = afterContent ? footer : items`，`children` 恒居两者之间。
+
+### 8.3 内置动作 order 表（0.2.2-rc.3 实测）
+
+| id | order | 标记 | 段 |
+|---|---|---|---|
+| `session.pin` | 100 | — | items |
+| `session.rename` | 200 | — | items |
+| `session.fork` | 300 | — | items |
+| `session.id`（复制 Session ID） | 450 | `separatorBefore` | items |
+| （本机目录定位，ui-open-in-app） | 500 | — | items |
+| `session.archive` | 600 | `separatorBefore` + `afterContent` | **footer** |
+
+补充：`copy-ID` 与 `archive` 前各有一条分割线；`archive` 是唯一 `afterContent` 的内置项。
+
+### 8.4 插件落位处方
+
+| 想放的位置 | 做法 |
+|---|---|
+| 与 pin/rename/fork 混排 | `contextMenus` + `order`（**不带** `afterContent`） |
+| 与「复制 Session ID」同组 | 同上 + `separatorBefore: true` |
+| **在归档之前、其余之后** | 只能用 legacy slot（children 段），order 任意 |
+| **在归档之后（破坏性动作的正确位置）** | `contextMenus` + `order ≥ 700` + `afterContent: true` + `separatorBefore: true` |
+| ≤0.1.5 | 无扩展面；只能 DOM 注入（不推荐） |
+
+**⚠ 最常见的误判**：以为「order 给大一点就能排到归档后面」。不能——children 段整段都在 footer 段前面，order 只在段内有效。
+
+### 8.5 两代并存的三个坑
+
+1. **双行同 ID 动作**：新老两面都注册，再用 `data-*` 属性做 DOM 去重。席位行的可见性常在 `useEffect` 里先探一次开关再 `setVisible`，是**异步**的；MutationObserver 在菜单挂载瞬间就回调，此时席位行未渲染 → 去重判定落空 → 注入臂追加一条 → 随后席位行渲染 → 两条。
+   **正解**：按能力二选一**注册**，不是两边都注册再互斥。`typeof ctx.get('contextMenus')?.register === 'function'` 为真就完全不注册 legacy 行。
+2. **闸门与执行链路不同源**：菜单行可见性读 A 子域开关、执行走 B 子域方法 → `B=false` 时行还在、点了报错。所有闸门必须抽成一个纯函数并单测覆盖开关矩阵。
+3. **fiber 取 id 是启发式**：DOM 注入臂靠 `closest('[role="treeitem"]')` + React fiber `.return` 链找 `memoizedProps.node.id`。宿主改虚拟列表/加包裹层即**静默失效**（不报错，表现为「点了没反应」）。必须在失败分支留日志。
+
+### 8.6 判定方式：能力探测，不判版本
+
+```ts
+const hasCtxMenus = typeof (ctx.get('contextMenus') as { register?: unknown } | undefined)?.register === 'function'
+```
+
+理由（同本库 `dsh-perm-gate` 取证）：同一个 minor 版本在桌面 / `--profile web` / headless 三种部署形态下暴露不同 API，版本比较会在两个方向上都说谎——说「有」时静默没保护，说「无」时静默没功能。
+
+### 8.7 附：删除能力的对外暴露面（调研结论）
+
+若要把「删会话」开放给 dsh-tui / dsh-go，当前只有三条路，且**没有一条是现成契约**：
+
+| 通道 | 现状 | 缺口 |
+|---|---|---|
+| HTTP fenced `/manage-session/api/*` | 已可用，本地进程无 Origin 即通过 | 围栏是**防 DNS 重绑定/跨站**，不是鉴权；无版本头、无幂等语义、无错误码枚举 |
+| `ctx.provide('sessionAdmin', ...)` | 本仓无；`dsh-session-guard` 的 `sessionGuard` 是可抄范式 | 需自己定义服务面，只适合同进程插件 |
+| ACP `session/delete` | 宿主 schema 全备（`zDeleteSessionRequest` / `AGENT_METHODS.session_delete`） | ACP agent 的 `initialize()` 只广告 `sessionCapabilities: {close, list, resume}`，**没有 `delete`**，非插件能补 |
+
+**全生态调研**：`mine-dsh-plugins` 全部插件中，**没有任何一个以 provider 形式对外提供删会话能力**。`dsh-search-index` 虽有 `deleteSessionFts()` 但只删自己的索引行。若做，dsh-manage-session 会是第一个，需自定契约。
+
+
+---
+---
+
+# 附：侧栏面板行——行内 trailing 槽（0.2.3-alpha.1 起，2026-12-16 补）
+
+> 数据源：`git show dsh-v0.2.2-rc.5:packages/client/ui-sidebar/src/SidebarRoot.tsx` ↔ `dsh-v0.2.3-alpha.1`；
+> 实测插件 `dsh-sidebar-fold`（行对齐三档，0.1.34 切片）。落卡 `VD-022-023-31`。
+
+| 接缝 | 宿主行为 | 插件可控？ | 踩坑表现 |
+|---|---|---|---|
+| `sidebar.panel.trailing` 槽 | alpha.1 起 `PanelRow` **无条件**渲染 `span._panelTrailing`（无 occupant 也渲染） | ✅ 可注入，但**无法关掉槽本身** | 行内多一个 `margin-left:auto` 的 flex 子项 → 行上的 `justify-content` 只对「更多」行生效 |
+| 行按钮 `button._panelRow` 的布局 | `.panelTrailing{margin-left:auto}`；wide 设备 `.panelTrailing{min-width:31px}`、`.panelRow{padding-right:7px}`（0.2.2 为 38px） | ⚠️ 只能靠更特异的规则覆盖 | `end` 档标签落进 28px 绝对定位 unpin 控件下方（hover 才现身） |
+| `collapsed` 36px rail | `.collapsed .panelTrailing{position:absolute;right:5px;top:5px}`，且 rail 行无 `_panelEntryWide` | ✅ 用 `_panelEntryWide` 收口即可不碰 | 收口不严 → 把角标挤坏 |
+| 空槽判空 | alpha.3 起空 list 也渲染 `display:contents` 的 `data-slot`/`data-slot-factory` 锚 | ❌ `:empty` 不再命中 | `:empty{min-width:0}` 静默空转（居中差 15.5px） |
+
+**速查处方**：trailing 线上无条件 `margin-left:0` + `min-width:0`，规则限定 `_panelEntryWide`，`end` 档把 `padding-right` 钉回 38px；判线用结构（`querySelector('button[class*="_panelRow"] [class*="_panelTrailing"]')`）+ 版本（`window.__DSH_BOOT__.release.version` ≥ `0.2.3-alpha.1`）双信号，结构优先。
