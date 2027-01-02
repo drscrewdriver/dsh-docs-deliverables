@@ -1741,3 +1741,20 @@ alpha.1/alpha.2 同日双车（`d98f5d685192` / `4b399c39a6d1`，PR #8945/#8961�
 | **🟡 侧栏纯文本预览走 Code viewer** | 普通文本/源码文件统一 Code viewer；viewer 缺失/加载/挂载失败显示错误；移除内置 Plain text 选项 | VD-030-041-14 |
 | **🟡 `IWorkspaces` 增 `insideInstallationDirectory`** | 安装版 Windows desktop 的 `desktop` profile 设 `installationDirectory`；`IWorkspaces` 增必填 `insideInstallationDirectory(path)`、`create` 收 `WorkspaceCreateRequest`、`updateEnvironment` 第三参 `{ acceptInstallationDirectory }`；`workspace/create` / `workspace/updateEnvironment` 拒安装目录内路径（新错 `workspace/installation-directory`），除非 `acceptInstallationDirectory: true` | VD-030-041-15 |
 | **🟢 枚举式 `engines.dsh` / 上界** | 补 `0.4.1-alpha.1`；0.4.0 线区间 `<0.5.0-0` 天然覆盖，免改 | VD-030-041-01 |
+
+---
+
+## 四十二、0.4.1-alpha.2 接缝速查（2027-01-02）——**0.4.1 线内维护车：首个官方永久删除 API + primitives +3**
+
+> 来源：`dsh-v0.4.1-alpha.1 → dsh-v0.4.1-alpha.2`（`361c7c02f1cdfd9afb63042cbbdf7f909d127754`，npm 2027-01-01 18:23:36 +08）。2033 files（tree 级）。闸门 blob 第 24 连续、会话格式 4、缝 149/槽 163 不变。
+
+| 接缝 | 前后值与影响 | VD 卡 |
+|---|---|---|
+| **🔴 `IWorkspaces` 增 `deleteSession`** | Client 侧永久删除会话正式有宿主 API：`deleteSession(sessionId)` resolve 被删列表、失败 reject `WorkspaceSessionDeleteError`；`WorkspaceSnapshot`/`WorkspaceBaseline` 增必填 `capabilities`（`sessionDelete`）与 `deletingSessionIds`——实现者/构造值/测试替身 TS 拒收直至补齐；只读 `list` 的客户端免改 | VD-030-041-16 |
+| **🟢 primitives 导出 +3** | `webImagePreviews`、`WebSourceImageView`、`WebImagePreview`（WebBlock 图片预览族；229→232，加性零删）——存量 import 免改 | VD-030-041-17 |
+| **🟡 Cordis 8 篇族（`4.3.1-alpha.3`）** | class 改 effect 构造 + `isConstructor` 移除；`Plugin`→`Component`；fiber thenable（`settle`/`snapshot`）+ 精确 reject；`ctx.get` 去 `strict` 改可见性；listener 注册返 `Disposable<void>`；注册表迁 symbol keys（旧名 deprecated）；`fiber.inject`→`setInject()` | VD-030-041-18 |
+| **🟡 `api-session/removed` 语义** | 改「会话对客户端已不存在」；storage 持有的 released 会话以 `api-session/added` 重列——监听者按新语义对账 | VD-030-041-19 |
+| **🟡 MCP instructions 超限截断** | 超 `maxInstructionBytes` 截断（原失败连接）；`MCP_INSTRUCTIONS_TOO_LARGE` 移除（errors 监视面外，指南级核对） | VD-030-041-19 |
+| **🟡 web_search 图搜** | 增 `type: web\|image` + `image` 参数（tool-catalog 3056→3094 行） | VD-030-041-19 |
+| **🟢 包 +1 `dsh-file-lock`** | `packages/util/file-lock`：跨进程互斥（POSIX flock / Windows named semaphore，holder 退出内核释放）；内部包路径禁 import 纪律不变 | VD-030-041-19 |
+| **🟢 枚举式 `engines.dsh` / 上界** | 补 `0.4.1-alpha.2`；区间 `<0.5.0-0` 天然覆盖，免改 | VD-030-041-01 |
